@@ -125,3 +125,12 @@ E002 planted delayed-verification footprint (training only, default
 `footprint='delayed_verification'` and `footprint_strength` in
 `[0, 1]`.
 
+E003 region-scoped lag variant and no-added-line plant (training only,
+default 0.2.1 path unchanged; published lag and official tunables
+unchanged): `experiments/E003-region-scoped-lag.md` and
+`experiments/E003-results.md`. Binding feature policy:
+`decisions/DR-003-region-scoped-lag-variant.md`. Request the E003 plant
+with `footprint='delayed_verification_noline'` and `footprint_strength`
+in `[0, 1]`. Feature `fix_after_change_lag_region` is a separate
+variant, not a replacement of published `fix_after_change_lag`.
+

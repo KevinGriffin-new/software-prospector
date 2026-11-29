@@ -6,6 +6,7 @@ used. This module never opens labels.json.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -99,6 +100,52 @@ def _fix_after_change_lag(commits: list[tuple[str, int]], repo: Path) -> int:
     return latest_fix_lag
 
 
+HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
+
+
+def _hunk_old_range(diff: str) -> list[tuple[int, int]]:
+    ranges = []
+    for m in HUNK_RE.finditer(diff):
+        start = int(m.group(1))
+        count = int(m.group(2) or "1")
+        if count == 0:
+            ranges.append((start, start))
+        else:
+            ranges.append((start, start + count - 1))
+    return ranges
+
+
+def _commit_intersects_span(repo: Path, sha: str, path: str, start_line: int, end_line: int) -> bool:
+    """True if zero-context hunks of *sha* on *path* overlap [start_line, end_line] (1-based)."""
+    try:
+        diff = git(repo, "diff", "-U0", f"{sha}^", sha, "--", path)
+    except RuntimeError:
+        return False
+    for a, b in _hunk_old_range(diff):
+        if a <= end_line and start_line <= b:
+            return True
+    return False
+
+
+def _fix_after_change_lag_region(
+    commits: list[tuple[str, int]], repo: Path, start_line: int, end_line: int, path: str
+) -> int:
+    """Like published lag, but a fix counts only if its diff intersects the region span at T."""
+    if not commits:
+        return 0
+    dated = list(reversed(commits))
+    last_change_ts = None
+    latest_fix_lag = 0
+    for sha, ts in dated:
+        msg = git(repo, "log", "-1", "--format=%s", sha).strip()
+        if last_change_ts is not None and msg.startswith("fix:"):
+            if _commit_intersects_span(repo, sha, path, start_line, end_line):
+                latest_fix_lag = ts - last_change_ts
+        if not msg.startswith("fix:"):
+            last_change_ts = ts
+    return latest_fix_lag
+
+
 def compute_region_features(fixture_path) -> list[dict]:
     """Return one feature dict per declared region (no labels)."""
     fixture_path = Path(fixture_path)
@@ -148,6 +195,9 @@ def compute_region_features(fixture_path) -> list[dict]:
             "file_size": file_size,
             "co_change": co_change,
             "fix_after_change_lag": _fix_after_change_lag(commits, repo),
+            "fix_after_change_lag_region": _fix_after_change_lag_region(
+                commits, repo, r["start_line"], r["end_line"], path
+            ),
             "coverage_gap": _coverage_gap(repo, cut, r),
             "assertion_density": _assertion_density(source),
         }
@@ -161,6 +211,7 @@ LEAKAGE_FEATURE_KEYS = (
     "churn",
     "co_change",
     "fix_after_change_lag",
+    "fix_after_change_lag_region",
     "coverage_gap",
     "assertion_density",
     "size",

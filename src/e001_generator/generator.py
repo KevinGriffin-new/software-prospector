@@ -56,15 +56,17 @@ def normalize_config(config: dict | None) -> dict:
             raise ValueError("activity_policy must be 'decoy_biased' or 'neutral'")
     footprint_keys = FOOTPRINT_CONFIG_KEYS.intersection(cfg)
     if footprint_keys:
-        if cfg.get("footprint") != "delayed_verification":
+        if cfg.get("footprint") not in (
+            "delayed_verification",
+            "delayed_verification_noline",
+        ):
             raise ValueError(
-                "footprint, if set, must be 'delayed_verification' "
-                "(the only E002 plant); omit all footprint keys for the 0.2.1 default"
+                "footprint, if set, must be 'delayed_verification' or "
+                "'delayed_verification_noline'; omit all footprint keys for the 0.2.1 default"
             )
         strength = float(cfg.get("footprint_strength", 0.0))
         if strength < 0.0 or strength > 1.0:
             raise ValueError("footprint_strength must be in [0, 1]")
-        cfg["footprint"] = "delayed_verification"
         cfg["footprint_strength"] = strength
         lag = int(cfg.get("footprint_lag_steps", 3))
         if lag < 0:
@@ -102,6 +104,8 @@ def variant_label(config: dict | None) -> str | None:
         and int(cfg["decoy_count"]) == 12
         and int(cfg["history_length"]) == 40
     )
+    if cfg.get("footprint") == "delayed_verification_noline":
+        return "0.5.0-delayed-verification-noline"
     if cfg.get("footprint") == "delayed_verification":
         return "0.4.0-planted-footprint"
     neutral = cfg.get("activity_policy") == "neutral"
@@ -243,13 +247,46 @@ def _insert_deferred_note(repo: Path, region: dict) -> None:
     path.write_text("\n".join(raw) + "\n", encoding="utf-8")
 
 
+_SAFE_SPACE_NEIGHBORS = set("/*+-,=()<>!")
+
+
+def _apply_same_length_whitespace_move(repo: Path, region: dict) -> bool:
+    """Move a non-indent space on an existing line inside the region.
+
+    Line count, span, and byte length of the file are unchanged. Returns
+    False if no safe space was found (caller must treat that as a hard error).
+    """
+    path = repo / region["path"]
+    raw = path.read_text(encoding="utf-8").splitlines()
+    start, end = _function_block_bounds(raw, region["name"])
+    for i in range(start, end + 1):
+        line = raw[i]
+        code = line.split("#", 1)[0]
+        for j in range(1, len(code) - 1):
+            if line[j] != " ":
+                continue
+            # Do not touch leading indentation.
+            if line[:j].strip() == "":
+                continue
+            if line[j - 1] in _SAFE_SPACE_NEIGHBORS or line[j + 1] in _SAFE_SPACE_NEIGHBORS:
+                new = line[:j] + line[j + 1 :] + " "
+                if new != line and len(new.encode("utf-8")) == len(line.encode("utf-8")):
+                    raw[i] = new
+                    path.write_text("\n".join(raw) + "\n", encoding="utf-8")
+                    return True
+    return False
+
+
 def _plant_deferred_footprint(repo, cfg, seed, cfg_hash, positive_regions, do_commit) -> list[str]:
     """Select positive regions and commit pre-T delayed-verification fixes.
 
     Returns planted region ids. Strength 0 or a missing footprint key is a no-op
     and does not consume the footprint RNG or advance the clock.
     """
-    if cfg.get("footprint") != "delayed_verification":
+    if cfg.get("footprint") not in (
+        "delayed_verification",
+        "delayed_verification_noline",
+    ):
         return []
     strength = float(cfg.get("footprint_strength") or 0.0)
     if strength <= 0.0:
@@ -266,7 +303,13 @@ def _plant_deferred_footprint(repo, cfg, seed, cfg_hash, positive_regions, do_co
                 # do_commit uses ts = BASE_TS + commit_index * TS_STEP then
                 # increments. We bump commit_index via a wrapped skip.
                 do_commit.skip_steps(lag_steps - 1)
-            _insert_deferred_note(repo, r)
+            if cfg.get("footprint") == "delayed_verification_noline":
+                if not _apply_same_length_whitespace_move(repo, r):
+                    raise RuntimeError(
+                        f"same-length plant failed for {r['id']} ({r['name']})"
+                    )
+            else:
+                _insert_deferred_note(repo, r)
             do_commit(f"fix: deferred verification for {r['id']}")
             planted.append(r["id"])
     return planted
@@ -564,9 +607,12 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
     variant = variant_label(cfg)
     if variant:
         manifest["generator_variant"] = variant
-    if cfg.get("footprint") == "delayed_verification":
+    if cfg.get("footprint") in (
+        "delayed_verification",
+        "delayed_verification_noline",
+    ):
         manifest["planted_footprint"] = {
-            "kind": "delayed_verification",
+            "kind": cfg["footprint"],
             "strength": cfg["footprint_strength"],
             "lag_steps": cfg["footprint_lag_steps"],
             "region_ids": list(planted_ids),
