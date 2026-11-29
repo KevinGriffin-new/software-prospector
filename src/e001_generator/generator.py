@@ -21,6 +21,15 @@ from e001_generator.gitutil import commit, git, init_repo
 from e001_generator.templates import TEMPLATES, render_function
 
 
+# Keys that plant an E002 delayed-verification footprint. They may appear in
+# the published config_hash (so strengths differ) but must not key the
+# structure / label / history RNG streams (core_config_hash), or a
+# strength-0 request would rewrite the 0.2.1 tree.
+FOOTPRINT_CONFIG_KEYS = frozenset(
+    {"footprint", "footprint_strength", "footprint_lag_steps"}
+)
+
+
 def normalize_config(config: dict | None) -> dict:
     cfg = dict(DEFAULT_CONFIG)
     if config:
@@ -45,13 +54,39 @@ def normalize_config(config: dict | None) -> dict:
     if "activity_policy" in cfg:
         if cfg["activity_policy"] not in ("decoy_biased", "neutral"):
             raise ValueError("activity_policy must be 'decoy_biased' or 'neutral'")
+    footprint_keys = FOOTPRINT_CONFIG_KEYS.intersection(cfg)
+    if footprint_keys:
+        if cfg.get("footprint") != "delayed_verification":
+            raise ValueError(
+                "footprint, if set, must be 'delayed_verification' "
+                "(the only E002 plant); omit all footprint keys for the 0.2.1 default"
+            )
+        strength = float(cfg.get("footprint_strength", 0.0))
+        if strength < 0.0 or strength > 1.0:
+            raise ValueError("footprint_strength must be in [0, 1]")
+        cfg["footprint"] = "delayed_verification"
+        cfg["footprint_strength"] = strength
+        lag = int(cfg.get("footprint_lag_steps", 3))
+        if lag < 0:
+            raise ValueError("footprint_lag_steps must be non-negative")
+        cfg["footprint_lag_steps"] = lag
     return cfg
 
 
-def config_hash(config: dict | None) -> str:
-    cfg = normalize_config(config)
+def _hash_cfg(cfg: dict) -> str:
     payload = json.dumps(cfg, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def config_hash(config: dict | None) -> str:
+    """Hash of the full normalized config, including any footprint keys."""
+    return _hash_cfg(normalize_config(config))
+
+
+def core_config_hash(config: dict | None) -> str:
+    """Hash of the E001 core config (no footprint keys). Keys 0.2.1 RNGs."""
+    cfg = {k: v for k, v in normalize_config(config).items() if k not in FOOTPRINT_CONFIG_KEYS}
+    return _hash_cfg(cfg)
 
 
 def variant_label(config: dict | None) -> str | None:
@@ -67,6 +102,8 @@ def variant_label(config: dict | None) -> str | None:
         and int(cfg["decoy_count"]) == 12
         and int(cfg["history_length"]) == 40
     )
+    if cfg.get("footprint") == "delayed_verification":
+        return "0.4.0-planted-footprint"
     neutral = cfg.get("activity_policy") == "neutral"
     if neutral and large:
         return "0.3.0-neutral-activity+large-fixture"
@@ -197,6 +234,44 @@ def _pre_t_existence_test(module_path: str, func_name: str) -> str:
     )
 
 
+def _insert_deferred_note(repo: Path, region: dict) -> None:
+    """Append a no-op comment to a function; leave the numerical body unchanged."""
+    path = repo / region["path"]
+    raw = path.read_text(encoding="utf-8").splitlines()
+    _start, end = _function_block_bounds(raw, region["name"])
+    raw.insert(end + 1, f"    # deferred verification note for {region['id']}")
+    path.write_text("\n".join(raw) + "\n", encoding="utf-8")
+
+
+def _plant_deferred_footprint(repo, cfg, seed, cfg_hash, positive_regions, do_commit) -> list[str]:
+    """Select positive regions and commit pre-T delayed-verification fixes.
+
+    Returns planted region ids. Strength 0 or a missing footprint key is a no-op
+    and does not consume the footprint RNG or advance the clock.
+    """
+    if cfg.get("footprint") != "delayed_verification":
+        return []
+    strength = float(cfg.get("footprint_strength") or 0.0)
+    if strength <= 0.0:
+        return []
+    lag_steps = int(cfg.get("footprint_lag_steps", 3))
+    rng_fp = _rng(GENERATOR_VERSION, seed, cfg_hash, "footprint")
+    planted: list[str] = []
+    for r in sorted(positive_regions, key=lambda x: x["id"]):
+        if rng_fp.random() < strength:
+            # Advance the deterministic clock by lag_steps hours relative to
+            # the next slot, so the fix lags the previous commit by
+            # lag_steps * TS_STEP seconds (no dummy commits).
+            if lag_steps > 1:
+                # do_commit uses ts = BASE_TS + commit_index * TS_STEP then
+                # increments. We bump commit_index via a wrapped skip.
+                do_commit.skip_steps(lag_steps - 1)
+            _insert_deferred_note(repo, r)
+            do_commit(f"fix: deferred verification for {r['id']}")
+            planted.append(r["id"])
+    return planted
+
+
 def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
     """Write a fixture for *seed* under *out_dir*.
 
@@ -207,6 +282,7 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
         raise ValueError("seed must be a non-negative integer")
     cfg = normalize_config(config)
     cfg_hash = config_hash(cfg)
+    core_hash = core_config_hash(cfg)
     if out_dir is None:
         raise ValueError("out_dir is required")
     out_dir = _safe_out_dir(Path(out_dir))
@@ -216,10 +292,12 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
     repo = out_dir / "repo"
 
     # Independent RNG streams so the label process cannot accidentally
-    # consume history-process draws (or vice versa).
-    rng_struct = _rng(GENERATOR_VERSION, seed, cfg_hash, "structure")
-    rng_labels = _rng(GENERATOR_VERSION, seed, cfg_hash, "labels")
-    rng_history = _rng(GENERATOR_VERSION, seed, cfg_hash, "history")
+    # consume history-process draws (or vice versa). Structure / labels /
+    # history use the core hash so footprint keys do not rewrite the 0.2.1
+    # prefix. The footprint stream is keyed on the full config_hash.
+    rng_struct = _rng(GENERATOR_VERSION, seed, core_hash, "structure")
+    rng_labels = _rng(GENERATOR_VERSION, seed, core_hash, "labels")
+    rng_history = _rng(GENERATOR_VERSION, seed, core_hash, "history")
 
     n_regions = cfg["region_count"]
     # A couple of extra functions may exist but not be declared as regions.
@@ -320,6 +398,12 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
         commit_index += 1
         return sha
 
+    def _skip_steps(n: int) -> None:
+        nonlocal commit_index
+        commit_index += max(0, int(n))
+
+    do_commit.skip_steps = _skip_steps  # type: ignore[attr-defined]
+
     init_repo(repo, BASE_TS)
     defect_keys: set[tuple[int, int]] = set()
     _write_modules(repo, modules, defect_keys)
@@ -361,6 +445,10 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
         defect_keys.add((r["module"], r["func"]))
         _write_modules(repo, modules, defect_keys)
         do_commit(f"inject: defect in {r['id']}")
+
+    # E002 planted delayed-verification (variant only). After injections
+    # and before late touches, so the plant is not uniquely most-recent.
+    planted_ids = _plant_deferred_footprint(repo, cfg, seed, cfg_hash, positive_regions, do_commit)
 
     # A few late touches after injections so inject commits are not uniquely
     # the most recent events (mixed recency). Preserve defect bodies.
@@ -476,6 +564,13 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
     variant = variant_label(cfg)
     if variant:
         manifest["generator_variant"] = variant
+    if cfg.get("footprint") == "delayed_verification":
+        manifest["planted_footprint"] = {
+            "kind": "delayed_verification",
+            "strength": cfg["footprint_strength"],
+            "lag_steps": cfg["footprint_lag_steps"],
+            "region_ids": list(planted_ids),
+        }
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
