@@ -18,4 +18,4 @@ Add `E0NN-short-name.md` (or `DR-NNN-note.md`) with: date, experiment or decisio
 
 | ID | Result | Date |
 | --- | --- | --- |
-| *(none yet)* | | |
+| [E001-iteration-1](E001-iteration-1.md) | Training-only: in-sample P@5 gain overfits; nested CV and generator variants do not beat the best baseline by (or usually at all near) the registered 0.15 margin. Not a freeze. | 2026-11-29 |

@@ -111,6 +111,9 @@ does not create that tag.
 
 Training-seed numbers (not the E001 result):
 `experiments/E001-training-analysis.md`.
+Iteration-1 training diagnosis (also not the E001 result):
+`experiments/E001-iteration-1.md` and
+`experiments/E001-iteration-1-results.md`.
 
 Post-T repairs in 0.2.1 replace only the defective function. Whole-module
 rewrites in 0.2.0 dropped late pre-T comments and made region attribution

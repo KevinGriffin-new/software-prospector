@@ -25,6 +25,8 @@ training-only tuner live in [`src/e001_generator/`](src/e001_generator/)
 Tunables: [`config/e001_tunables.json`](config/e001_tunables.json).
 Training-seed analysis (not the E001 result):
 [`experiments/E001-training-analysis.md`](experiments/E001-training-analysis.md).
+Iteration-1 training diagnosis (not the E001 result):
+[`experiments/E001-iteration-1-results.md`](experiments/E001-iteration-1-results.md).
 Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 They use training seeds 101–130 only and do not create the `e001-frozen` tag.
 
