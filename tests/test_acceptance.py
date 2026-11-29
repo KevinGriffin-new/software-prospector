@@ -223,7 +223,19 @@ class AcceptanceTests(unittest.TestCase):
                 ["git", "-C", str(repo), "show", f"HEAD:{region['path']}"], text=True
             )
             def _body(src: str, name: str, start: int, end: int) -> str:
+                # Extract by function name so a same-file repair of another
+                # region cannot fail this check via line-number shift.
                 lines = src.splitlines()
+                for i, line in enumerate(lines):
+                    if line.startswith(f"def {name}("):
+                        end_i = i
+                        for j in range(i + 1, len(lines)):
+                            if lines[j].startswith("def "):
+                                break
+                            if lines[j].strip() and not lines[j].startswith((" ", "\t")):
+                                break
+                            end_i = j
+                        return "\n".join(lines[i : end_i + 1])
                 return "\n".join(lines[start - 1 : end])
 
             self.assertEqual(

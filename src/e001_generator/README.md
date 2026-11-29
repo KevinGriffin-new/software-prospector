@@ -87,3 +87,31 @@ means more recent. It is not a stub.
 seeds unless `allow_eval=True` or `E001_ALLOW_EVAL_LABELS=1`, which is reserved
 for a future post-`e001-frozen` harness. The scorer interface never opens
 `labels.json`.
+
+## Scorer, baselines, and training-only tuner
+
+Version **0.2.1**. The prospector score is a within-fixture z-score
+weighted sum of churn, co-change, fix-after-change lag, coverage gap,
+and assertion density. Baselines: random (deterministic per seed),
+churn-only, file-size-only, recency-only. History is taken from the
+cut commit `T` only; `score_fixture` never opens `labels.json`.
+
+```bash
+PYTHONPATH=src python3 -m e001_generator score /path/to/fixture
+PYTHONPATH=src python3 -m e001_generator tune --seeds 101-130 \
+  --fixtures-dir /tmp/e001-fixtures --generate --out config/e001_tunables.json
+PYTHONPATH=src python3 -m e001_generator evaluate --seeds 101-130 \
+  --fixtures-dir /tmp/e001-fixtures
+```
+
+The tuner has a hard code guard: it refuses any seed outside 101–130.
+The evaluator refuses seeds 1–10 unless git tag `e001-frozen` exists
+and `config/e001_tunables.json` matches the tagged file. This package
+does not create that tag.
+
+Training-seed numbers (not the E001 result):
+`experiments/E001-training-analysis.md`.
+
+Post-T repairs in 0.2.1 replace only the defective function. Whole-module
+rewrites in 0.2.0 dropped late pre-T comments and made region attribution
+over-count hits; pre-T trees are otherwise generated as before.

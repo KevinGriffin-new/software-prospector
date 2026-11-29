@@ -1,0 +1,60 @@
+{
+  "cv": {
+    "mean_precision_at_k": 0.3866666666666666,
+    "n_folds": 5
+  },
+  "cv_mean_precision_at_5": 0.3866666666666666,
+  "generator_version": "0.2.1",
+  "in_sample_mean_precision_at_5": 0.4666666666666667,
+  "k": 5,
+  "normalize": "zscore_within_fixture",
+  "notes": "Weights were fit on training seeds only (DR-002). in_sample_mean_precision_at_5 is not the E001 result. Evaluation seeds 1-10 must not be scored until tag e001-frozen exists and this file matches the tagged blob.",
+  "objective": "mean_precision_at_5_grid_{-1,0,1}",
+  "prospector_features": [
+    "churn",
+    "co_change",
+    "fix_after_change_lag",
+    "coverage_gap",
+    "assertion_density"
+  ],
+  "tie_break": "region_id",
+  "training_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+  ],
+  "weights": {
+    "assertion_density": -1.0,
+    "churn": 0.0,
+    "co_change": 1.0,
+    "coverage_gap": -1.0,
+    "fix_after_change_lag": 0.0
+  }
+}

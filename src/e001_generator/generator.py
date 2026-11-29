@@ -85,6 +85,45 @@ def _append_comment(repo: Path, relpath: str, text: str) -> None:
     path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
 
 
+def _function_block_bounds(lines: list[str], func_name: str) -> tuple[int, int]:
+    """Inclusive line indices of a top-level function, excluding trailing comments."""
+    for i, line in enumerate(lines):
+        if line.startswith(f"def {func_name}("):
+            end = i
+            for j in range(i + 1, len(lines)):
+                if lines[j].startswith("def "):
+                    break
+                if lines[j].strip() and not lines[j].startswith((" ", "\t")):
+                    break
+                end = j
+            return i, end
+    raise ValueError(f"function {func_name!r} not found")
+
+
+def _repair_function(repo: Path, region: dict) -> None:
+    """Replace one function body with the correct template; leave the rest of the file.
+
+    Post-T only. Rewriting whole modules would strip late pre-T comments and
+    make every file in a fix commit look touched, which breaks region attribution.
+    """
+    path = repo / region["path"]
+    raw = path.read_text(encoding="utf-8").splitlines()
+    start, end = _function_block_bounds(raw, region["name"])
+    new_fn = render_function(
+        region["name"],
+        region["template"],
+        defect=False,
+        with_assert=region["with_assert"],
+    ).rstrip("\n")
+    new_lines = new_fn.splitlines()
+    had_trailing_blank = raw[start : end + 1][-1].strip() == ""
+    follows_def = end + 1 < len(raw) and raw[end + 1].startswith("def ")
+    if (had_trailing_blank or follows_def) and (not new_lines or new_lines[-1].strip()):
+        new_lines.append("")
+    raw[start : end + 1] = new_lines
+    path.write_text("\n".join(raw) + "\n", encoding="utf-8")
+
+
 def _region_span(source: str, func_name: str) -> tuple[int, int]:
     lines = source.splitlines()
     start = None
@@ -200,6 +239,7 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
                 "path": modules[mi]["path"],
                 "name": fn["name"],
                 "template": fn["template"],
+                "with_assert": fn["with_assert"],
             }
         )
 
@@ -365,7 +405,7 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
         (artifacts_dir / test_name).write_text(source, encoding="utf-8")
         do_commit(f"test: deferred contract for {r['id']}")
         remaining_defects.remove((r["module"], r["func"]))
-        _write_modules(repo, modules, remaining_defects)
+        _repair_function(repo, r)
         fix_sha = do_commit(f"fix: correct {r['id']}")
         labels["positives"].append(
             {

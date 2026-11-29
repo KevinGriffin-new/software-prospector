@@ -17,9 +17,13 @@ This repository holds the research charter, decision records, experiment protoco
 
 A score only nominates a location. A defect claim requires an independent verification artifact. Historical training data and evaluation data stay strictly separated. Synthetic fixtures come first. Negative results are retained.
 
-## Implementation (E001 generator)
+## Implementation (E001 generator and scorer)
 
-The synthetic fixture generator lives in [`src/e001_generator/`](src/e001_generator/)
+The synthetic fixture generator, prospector scorer, baselines, and
+training-only tuner live in [`src/e001_generator/`](src/e001_generator/)
 (story and usage: [`src/e001_generator/README.md`](src/e001_generator/README.md)).
-Acceptance tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
+Tunables: [`config/e001_tunables.json`](config/e001_tunables.json).
+Training-seed analysis (not the E001 result):
+[`experiments/E001-training-analysis.md`](experiments/E001-training-analysis.md).
+Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 They use training seeds 101–130 only and do not create the `e001-frozen` tag.

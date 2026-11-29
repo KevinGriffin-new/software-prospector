@@ -1,6 +1,6 @@
 """Pinned constants for the E001 fixture generator."""
 
-GENERATOR_VERSION = "0.2.0"
+GENERATOR_VERSION = "0.2.1"
 
 # Official seed ranges (see DR-002). Other seeds may be generated, but
 # acceptance tests and leakage checks use training seeds only.
@@ -45,3 +45,22 @@ FORBIDDEN_CONFIG_KEYS = frozenset(
         "feature_label_rule",
     }
 )
+
+
+# Primary metric (pre-registered; do not change after e001-frozen).
+PRECISION_AT_K = 5
+REVIEWER_MINUTES_PER_FLAG = 5.0
+
+# Composite prospector features (E001). Baselines use churn / file_size / recency
+# separately; random is a fourth baseline. Weights are stored in the tunables file,
+# not here, and must be frozen at e001-frozen before any eval-seed scoring.
+PROSPECTOR_FEATURE_KEYS = (
+    "churn",
+    "co_change",
+    "fix_after_change_lag",
+    "coverage_gap",
+    "assertion_density",
+)
+
+FROZEN_TAG = "e001-frozen"
+TUNABLES_RELPATH = "config/e001_tunables.json"
