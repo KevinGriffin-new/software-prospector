@@ -16,3 +16,8 @@ This repository holds the research charter, decision records, experiment protoco
 ## Binding rules (short)
 
 A score only nominates a location. A defect claim requires an independent verification artifact. Historical training data and evaluation data stay strictly separated. Synthetic fixtures come first. Negative results are retained.
+
+## Licence
+
+This project is released under the [MIT License](LICENSE). Copyright (c) 2026 Kevin Griffin.
+
