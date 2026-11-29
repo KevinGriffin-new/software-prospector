@@ -118,3 +118,10 @@ Iteration-1 training diagnosis (also not the E001 result):
 Post-T repairs in 0.2.1 replace only the defective function. Whole-module
 rewrites in 0.2.0 dropped late pre-T comments and made region attribution
 over-count hits; pre-T trees are otherwise generated as before.
+
+E002 planted delayed-verification footprint (training only, default
+0.2.1 path unchanged): `experiments/E002-planted-footprint.md` and
+`experiments/E002-results.md`. Request a plant with
+`footprint='delayed_verification'` and `footprint_strength` in
+`[0, 1]`.
+
