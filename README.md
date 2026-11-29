@@ -16,3 +16,10 @@ This repository holds the research charter, decision records, experiment protoco
 ## Binding rules (short)
 
 A score only nominates a location. A defect claim requires an independent verification artifact. Historical training data and evaluation data stay strictly separated. Synthetic fixtures come first. Negative results are retained.
+
+## Implementation (E001 generator)
+
+The synthetic fixture generator lives in [`src/e001_generator/`](src/e001_generator/)
+(story and usage: [`src/e001_generator/README.md`](src/e001_generator/README.md)).
+Acceptance tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
+They use training seeds 101–130 only and do not create the `e001-frozen` tag.

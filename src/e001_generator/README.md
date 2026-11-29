@@ -1,0 +1,89 @@
+# E001 fixture generator
+
+Version-pinned, deterministic generator of synthetic repository histories for
+the Software Prospector E001 experiment. Protocol: `experiments/E001-fixture-generator-brief.md`,
+`experiments/E001-historical-replay.md`, and `decisions/DR-002-e001-seed-freeze.md`.
+
+## Run the acceptance tests
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+Training seeds 101–130 only (except a generate-and-seal check on seed 1 that
+never opens labels or scores). Evaluation seeds 1–10 are not scored. The
+`e001-frozen` tag is not created here.
+
+## Inputs and outputs
+
+`generate(seed, config=None, out_dir=...)` writes:
+
+- `repo/` — git history with cut commit `T`
+- `manifest.json` — `generator_version`, `seed`, `config_hash`, `cut_commit`, region spans at `T`
+- `labels.json` — sealed positives (defect kind, post-T artifact, fix SHA) and decoys
+- `artifacts/` — deferred tests/contracts
+
+Inspect without labels:
+
+```bash
+PYTHONPATH=src python3 -m e001_generator inspect /path/to/fixture
+```
+
+## Generative story
+
+Modules own small numerical / data transformations (scale, clamp, sign,
+percent, truncate). A **latent correctness-debt process** assigns maintenance-
+worthy bugs (wrong constant, off-by-boundary, inverted comparison, unit
+mismatch, silent truncation) to a subset of declared function regions. That
+assignment is a seeded shuffle over region ids; it does not look at history,
+churn, size, recency, coverage, or assertions.
+
+Those bugs stay silent until after the cut `T`, when a deferred test/contract
+is added (fails on the `T` tree) and a fix commit makes it pass.
+
+A **separate activity process** adds baseline edits to random modules, plus
+extra file-level bursts (growth, late touches) and slightly thinner pre-T
+existence tests on *decoy* regions — and, importantly, similar bursts on a
+few non-decoy regions as well — so “busy / large / recent” is not a perfect
+description of either class. Decoys receive no correctness bug and no useful
+post-T fix.
+
+Ground truth is not “the regions the scorer would like.”
+
+## Leakage detector
+
+`e001_generator.leakage.detect` measures how predictable sealed
+maintenance-worthy labels are from pre-T features alone (churn, co-change,
+fix-after-change lag, coverage gap, assertion density, region size, recency).
+The statistic is `max(AUROC, 1-AUROC)` over those features. A family is
+flagged if that value is at least **0.85** (`LEAKAGE_AUROC_THRESHOLD`). The
+threshold is meant to catch near-perfect feature-only recovery while leaving
+room for a later prospector and for baselines to be beaten, not guaranteed to
+win. Precision@5 of churn, file-size, and recency baselines is *reported*,
+not used to accept or reject.
+
+The same detector **must fire** on `circular_control`, which assigns labels
+as the top half of regions by `(churn, size, recency)`.
+
+Training seeds only. Evaluation seeds 1–10 are refused.
+
+## Cut policy
+
+The well-defined experimental cut is **after all injections and before
+deferred tests/fixes**, so defects exist at `T`. Default `cut_policy` is
+`end_of_history`. `commit_index` and `fraction` are accepted in config but
+if they would place `T` before the last injection, `T` is clamped to that
+post-injection commit (recorded in `cut_policy_note`).
+
+## Recency
+
+`recency` is the Unix timestamp of the most recent pre-T commit that touched
+the region’s *file* (file-level, not line-range, for git robustness). Higher
+means more recent. It is not a stub.
+
+## Sealed evaluation labels
+
+`generate()` may write fixtures for seeds 1–10. `load_labels()` refuses those
+seeds unless `allow_eval=True` or `E001_ALLOW_EVAL_LABELS=1`, which is reserved
+for a future post-`e001-frozen` harness. The scorer interface never opens
+`labels.json`.
