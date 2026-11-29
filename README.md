@@ -27,3 +27,7 @@ Training-seed analysis (not the E001 result):
 [`experiments/E001-training-analysis.md`](experiments/E001-training-analysis.md).
 Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 They use training seeds 101–130 only and do not create the `e001-frozen` tag.
+
+## Licence
+
+This project is released under the [MIT License](LICENSE). Copyright (c) 2026 Kevin Griffin.
