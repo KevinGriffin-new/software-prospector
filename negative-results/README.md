@@ -1,0 +1,21 @@
+# Negative results
+
+Failed, null, and negative experiments are retained here. They are not deleted, softened, or left out of summaries. The charter's success metric is independently verified useful work per unit of effort, not a clean win record.
+
+## What belongs here
+
+- An experiment that missed its pre-registered falsification criterion (for example E001 if the prospector does not beat the best baseline by the stated margin).
+- A clearly negative secondary finding that would change what we try next (a feature that adds cost and no yield, a fixture bug that invalidated a run, a leaked split that forced a redo).
+- Abandoned design branches, with a pointer to the decision record that superseded them.
+
+A rerun with a changed metric, seed list, or cut is a new experiment or a new decision record. It does not replace the original negative file.
+
+## How to file
+
+Add `E0NN-short-name.md` (or `DR-NNN-note.md`) with: date, experiment or decision ID, pre-registered criterion, observed result, pass/fail, and a short note on what is *not* licensed by the miss (no silent protocol edits; no claim that a secondary metric “almost” saved the run).
+
+## Index
+
+| ID | Result | Date |
+| --- | --- | --- |
+| *(none yet)* | | |

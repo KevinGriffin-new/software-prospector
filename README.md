@@ -1,0 +1,17 @@
+# Software Prospector
+
+Experimental prototype owned by Kevin Griffin.
+
+This repository holds the research charter, decision records, experiment protocols, assumptions, and negative results for Software Prospector. It is a docs-first protocol repo. Implementation is coordinated with local coding agents and must preserve the protocol in [CHARTER.md](CHARTER.md).
+
+## Contents
+
+- [CHARTER.md](CHARTER.md) — goal, success metric, scope, and binding rules
+- [decisions/](decisions/) — decision records (start with [DR-001](decisions/DR-001-charter-and-protocol.md))
+- [experiments/E001-historical-replay.md](experiments/E001-historical-replay.md) — first falsifiable experiment
+- [assumptions.md](assumptions.md) — assumptions to challenge
+- [negative-results/](negative-results/) — retained negative and null results
+
+## Binding rules (short)
+
+A score only nominates a location. A defect claim requires an independent verification artifact. Historical training data and evaluation data stay strictly separated. Synthetic fixtures come first. Negative results are retained.
