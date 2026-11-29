@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-29
 - **Status:** Accepted
-- **Related:** [CHARTER.md](../CHARTER.md), [E001](../experiments/E001-historical-replay.md), [assumptions.md](../assumptions.md)
+- **Related:** [CHARTER.md](../CHARTER.md), [E001](../experiments/E001-historical-replay.md), [DR-002](DR-002-e001-seed-freeze.md), [assumptions.md](../assumptions.md)
 
 ## Context
 

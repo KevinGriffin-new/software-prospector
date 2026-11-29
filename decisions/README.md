@@ -7,6 +7,7 @@ Lightweight records of choices that bind the Software Prospector protocol or exp
 | ID | Title | Date | Status |
 | --- | --- | --- | --- |
 | [DR-001](DR-001-charter-and-protocol.md) | Charter and evaluation protocol | 2026-11-29 | Accepted |
+| [DR-002](DR-002-e001-seed-freeze.md) | E001 training / evaluation seed freeze | 2026-11-29 | Accepted |
 
 ## Template
 

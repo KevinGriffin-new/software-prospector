@@ -2,7 +2,7 @@
 
 **Status:** Proposed (first experiment)
 **Date:** 2026-11-29
-**Related:** [CHARTER.md](../CHARTER.md), [DR-001](../decisions/DR-001-charter-and-protocol.md)
+**Related:** [CHARTER.md](../CHARTER.md), [DR-001](../decisions/DR-001-charter-and-protocol.md), [DR-002](../decisions/DR-002-e001-seed-freeze.md), [fixture generator brief](E001-fixture-generator-brief.md)
 
 ## Question
 
@@ -38,7 +38,7 @@ Baselines, each producing its own top-5: **random region**, **churn-only**, **fi
 
 ## Falsification criterion
 
-Use **10** frozen fixture seeds (seeds 1–10, generator version pinned before the first scored run).
+Use **10** frozen evaluation seeds (seeds **1–10**). These values are approved and pre-registered: primary metric precision@5, margin **0.15** absolute, seeds 1–10.
 
 The prospector **fails** unless its mean precision@5 exceeds the **best baseline's** mean precision@5 by **at least 0.15 absolute** (15 percentage points).
 
@@ -46,12 +46,10 @@ If that margin is not met, record E001 as a **negative result** under `negative-
 
 ## Train / eval split
 
-Time-based split at frozen cut commit `T` (pinned per seed in the fixture manifest).
+Two separations apply (see [DR-002](../decisions/DR-002-e001-seed-freeze.md)):
 
-- Fitting, thresholds, and all features use only commits **strictly before** `T`.
-- If weights are fitted, use only a pre-`T` validation fold; never post-`T` labels.
-- Evaluation labels are post-`T` verified fixes and deferred verification artifacts only.
-- The eval set (seeds, cut commits, region map, injected labels) is frozen before any prospector scoring run.
+1. **Across seeds.** Seeds **101–130** are the training set for iterating on feature weights, region granularity, and margin sensitivity. Seeds **1–10** are evaluation only and are never used for tuning. All tunables are committed and tagged `e001-frozen` before any evaluation seed is scored. No retuning after eval residuals are seen.
+2. **Within each seed.** Time-based split at frozen cut commit `T` (pinned per seed in the fixture manifest). Fitting, thresholds, and all features use only commits **strictly before** `T`. If weights are fitted, use only a pre-`T` fold of a training seed; never post-`T` labels and never seeds 1–10. Evaluation labels are post-`T` verified fixes and deferred verification artifacts only. The eval set (seeds, cut commits, region map, injected labels) is frozen before any prospector scoring run on seeds 1–10.
 
 ## Region attribution
 
