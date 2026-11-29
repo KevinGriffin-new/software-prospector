@@ -40,6 +40,11 @@ def normalize_config(config: dict | None) -> dict:
         raise ValueError("injection_count + decoy_count cannot exceed region_count")
     if cfg["region_count"] < 1:
         raise ValueError("region_count must be at least 1")
+    # activity_policy is optional. Omitting it preserves the 0.2.1 config_hash
+    # and the original decoy-biased activity / test-assignment behaviour.
+    if "activity_policy" in cfg:
+        if cfg["activity_policy"] not in ("decoy_biased", "neutral"):
+            raise ValueError("activity_policy must be 'decoy_biased' or 'neutral'")
     return cfg
 
 
@@ -47,6 +52,31 @@ def config_hash(config: dict | None) -> str:
     cfg = normalize_config(config)
     payload = json.dumps(cfg, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def variant_label(config: dict | None) -> str | None:
+    """Label a non-default generator variant, or None for the 0.2.1 default path."""
+    cfg = normalize_config(config)
+    default = DEFAULT_CONFIG
+    size_changed = any(int(cfg[k]) != int(default[k]) for k in (
+        "history_length", "region_count", "injection_count", "decoy_count"
+    ))
+    large = (
+        int(cfg["region_count"]) == 30
+        and int(cfg["injection_count"]) == 12
+        and int(cfg["decoy_count"]) == 12
+        and int(cfg["history_length"]) == 40
+    )
+    neutral = cfg.get("activity_policy") == "neutral"
+    if neutral and large:
+        return "0.3.0-neutral-activity+large-fixture"
+    if neutral:
+        return "0.3.0-neutral-activity"
+    if large:
+        return "0.3.0-large-fixture"
+    if neutral or size_changed or cfg.get("activity_policy"):
+        return "0.3.0-custom"
+    return None
 
 
 def _safe_out_dir(out_dir: Path) -> Path:
@@ -255,16 +285,28 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
 
     # Some non-decoy regions also receive extra surface activity so that
     # "busy / large / recent" is not a perfect decoy detector.
+    # Default ("decoy_biased") keeps the 0.2.1 draw order and targeting rule.
+    # "neutral" uses the same activity *budget* but samples targets and
+    # pre-T test probabilities independently of label class.
     busy_pool = [r for r in regions if r["id"] not in decoy_ids]
     n_extra_busy = min(len(busy_pool), max(1, cfg["decoy_count"] // 2))
-    extra_busy = rng_history.sample(busy_pool, n_extra_busy) if n_extra_busy else []
-    activity_targets = list(decoy_regions) + list(extra_busy)
+    policy = cfg.get("activity_policy", "decoy_biased")
+    if policy == "neutral":
+        n_targets = min(len(regions), len(decoy_regions) + n_extra_busy)
+        activity_targets = rng_history.sample(list(regions), n_targets) if n_targets else []
+    else:
+        extra_busy = rng_history.sample(busy_pool, n_extra_busy) if n_extra_busy else []
+        activity_targets = list(decoy_regions) + list(extra_busy)
 
     # Pre-T existence tests assigned independently (thin coverage overall).
-    # Decoys are *slightly* more likely to be untested, but not exclusively.
+    # Decoys are *slightly* more likely to be untested, but not exclusively,
+    # unless activity_policy=neutral, which uses a common p=0.30.
     tested_pre_t = []
     for r in regions:
-        p = 0.35 if r["id"] not in decoy_ids else 0.2
+        if policy == "neutral":
+            p = 0.30
+        else:
+            p = 0.35 if r["id"] not in decoy_ids else 0.2
         if rng_history.random() < p:
             tested_pre_t.append(r)
 
@@ -431,6 +473,9 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
         "overlaps": overlaps,
         "author": {"name": AUTHOR_NAME, "email": AUTHOR_EMAIL},
     }
+    variant = variant_label(cfg)
+    if variant:
+        manifest["generator_variant"] = variant
     (out_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
