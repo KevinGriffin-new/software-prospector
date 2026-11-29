@@ -29,6 +29,8 @@ Iteration-1 training diagnosis (not the E001 result):
 [`experiments/E001-iteration-1-results.md`](experiments/E001-iteration-1-results.md).
 E002 planted-footprint training results (not the E001 result):
 [`experiments/E002-results.md`](experiments/E002-results.md).
+E003 region-scoped lag training results (not the E001 result):
+[`experiments/E003-results.md`](experiments/E003-results.md).
 Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 They use training seeds 101–130 only and do not create the `e001-frozen` tag.
 
