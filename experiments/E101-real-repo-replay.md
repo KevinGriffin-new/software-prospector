@@ -6,6 +6,7 @@
 - **Date:** 2026-11-29 (amended 2026-11-29, DR-006)
 - **Related:** [DR-005](../decisions/DR-005-real-repo-replay.md),
   [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),
+  [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md),
   [candidate list](E101-repo-candidates.md),
   [machine-readable list](../data/e101-repos.json),
   [DR-001](../decisions/DR-001-charter-and-protocol.md),
@@ -47,6 +48,47 @@ follow; this box states what changed and why. Full wording is in
 
 This amendment does not freeze E101 and does not authorise
 evaluation-repository clones, outcome counts, or scores.
+
+## Amendment of 2026-11-29 (DR-007)
+
+Kevin approved three pre-freeze amendments, with values fixed
+from the training-only census in
+[E101-training-census.md](E101-training-census.md) and recorded
+in [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md)
+*before* the amended rerun. Cut T, k = 20, margin 0.10, and the
+hash split are unchanged. Evaluation repositories remain
+untouched. Prior wording is kept in the sections below and
+marked.
+
+1. **Floor.** The minimum attributed Path A items for an
+   evaluation repository to enter the official mean is **10**,
+   not 15. If fewer than three evaluation repositories meet that
+   floor, the official result remains **inconclusive**, not a
+   pass. Rationale: 10 is the smallest drop from 15 that would
+   have admitted the training near-miss (shapely, 11) without
+   treating 3–5 item repositories as adequate.
+2. **Fallback attribution.** Where span-intersection line
+   mapping fails on a Path A Python source file that exists at
+   T, a conservative qualname match may credit a pre-T region:
+   exact qualified name first; otherwise a unique-leaf match in
+   the same file (the last dotted component is unique among T
+   regions in that file and among changed functions in the
+   commit-file). Unique-leaf counts toward totals only if a
+   pre-stated training precision check is at least 0.80. Files
+   introduced after T, C-extension hunks, and test-only commits
+   are not recovered this way.
+3. **Per-commit cap.** After line mapping and fallback, at most
+   **8** pre-T primary regions are credited per Path A commit,
+   chosen by intersection size, then span before fallback, then
+   `(path, qualname, start_line)`. This clips the training
+   outliers (34 and 24 regions) and leaves the observed
+   non-outlier maximum (8) intact. Weights of 1/*n* are not
+   used, because they would not reduce binary precision@20
+   inflation.
+
+This amendment does not freeze E101 and does not authorise
+evaluation-repository clones, outcome counts, or prospector
+scores.
 
 ## Question
 
@@ -236,6 +278,12 @@ These failure modes are a reason for the independent-verification
 sample and for caution in claims. They are not a reason to treat
 a score as ground truth.
 
+**Amendment (DR-007):** A conservative qualname-style fallback
+(exact, then unique-leaf with a 0.80 training precision gate)
+may attribute a Path A file when line mapping fails, and at most
+8 regions are credited per commit. Details are in DR-007. These
+rules do not remove the failure modes above.
+
 ## Baselines
 
 All baselines use only pre-T information and the same region set,
@@ -322,6 +370,11 @@ individually and are excluded from the official mean. The floor
 must not be used to swap repositories after outcomes are seen;
 the hash split stands.
 
+**Amendment (DR-007):** The floor is **10** attributed Path A
+items, not 15. The inconclusive rule (fewer than three
+evaluation repositories meeting the floor ⇒ inconclusive, not a
+pass) is unchanged. Original sentence above is retained.
+
 ## Independent-verification plan
 
 After attribution is frozen and **before or alongside** official
@@ -395,6 +448,10 @@ carry out or dispatch the review.
   project's tooling or squash-merge policy change.
 - **Low statistical power.** Four evaluation repositories and a
   floor of 15 items may produce an inconclusive official result.
+
+  **Amendment (DR-007):** The floor is 10, not 15. With only
+  four evaluation repositories the inconclusive risk remains and
+  is still reported honestly.
 - **Outcome rarity.** If verified artifacts are scarce, precision@20
   will be low for every method and the margin will be hard to meet
   honestly.

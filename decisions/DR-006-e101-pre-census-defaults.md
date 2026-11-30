@@ -1,8 +1,8 @@
 # DR-006: E101 pre-census defaults (amendment to DR-005)
 
 - **Date:** 2026-11-29
-- **Status:** Accepted (still design only; E101 is not frozen and has not been scored)
-- **Related:** [DR-005](DR-005-real-repo-replay.md), [E101](../experiments/E101-real-repo-replay.md), [candidates](../experiments/E101-repo-candidates.md), [training smoke](../experiments/E101-smoke-training.md)
+- **Status:** Accepted (still design only; E101 is not frozen and has not been scored). Amended in part by [DR-007](DR-007-e101-floor-fallback-cap.md) (floor, fallback attribution, per-commit cap); the body below is the original text and is not silently rewritten.
+- **Related:** [DR-005](DR-005-real-repo-replay.md), [E101](../experiments/E101-real-repo-replay.md), [candidates](../experiments/E101-repo-candidates.md), [training smoke](../experiments/E101-smoke-training.md, [DR-007](DR-007-e101-floor-fallback-cap.md)
 - **Amends:** DR-005 and the original E101 pre-registration, before any training census or evaluation-repo contact. This record does not silently rewrite DR-005; the earlier text stays as the first pre-registration, and the six items below replace only the named open choices.
 
 ## Context

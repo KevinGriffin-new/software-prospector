@@ -10,6 +10,8 @@
 - **Script:** [`scripts/e101_training_census.py`](../scripts/e101_training_census.py)
 - **Verification rehearsal sheet:** [`e101-verification-sample-training.md`](e101-verification-sample-training.md)
 
+**Later amendment:** [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md) changes the floor, adds fallback attribution, and caps regions per commit. The tables in *this* file are the pre-DR-007 training census and are not rewritten. The amended rerun is recorded separately.
+
 This census follows DR-006: Path A only; k = 20 and margin 0.10
 confirmed but not spent on evaluation data; hash split unchanged;
 cut T = `2024-01-01T00:00:00Z`; C-extension fallback regions
