@@ -9,8 +9,9 @@
   [DR-008](../decisions/DR-008-proposed-verification-tightening.md)
   was later **accepted**. The tables in *this* file are the
   DR-007 training rerun and are not rewritten. The DR-008
-  training rerun is recorded separately, after the acceptance
-  commit.
+  training rerun is in
+  [E101-training-census-dr008.md](E101-training-census-dr008.md)
+  and [data/e101-training-census-dr008.json](../data/e101-training-census-dr008.json).
 - **Protocol:** [E101](E101-real-repo-replay.md),
   [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),
   [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md)

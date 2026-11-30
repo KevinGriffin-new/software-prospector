@@ -104,8 +104,9 @@ rules are now official Path A / attribution rules. Cut T,
 k = 20, margin 0.10, the hash split, the floor of 10, and the
 cap value of 8 are unchanged. Evaluation repositories remain
 untouched. Prior wording is kept in the sections below and
-marked. This amendment is recorded before the DR-008 training
-rerun.
+marked. This amendment was recorded before the DR-008 training
+rerun. That rerun is in
+[E101-training-census-dr008.md](E101-training-census-dr008.md).
 
 1. **New test or new assertion.** Path A requires a new test
    function, a new parametrize case, or a new assertion, not

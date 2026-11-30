@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import ast
 import datetime as dt
 import difflib
@@ -123,6 +124,80 @@ NATIVE_SOURCE = re.compile(r"\.(c|cc|cpp|cxx|h|hpp|hxx|pyx|pxd)$", re.IGNORECASE
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 RANDOM_SEED_PREFIX = "e101-random-baseline"
 SAMPLE_SEED = "e101-verification-rehearsal-training|2024-01-01T00:00:00Z"
+SAMPLE_SEED_2 = "e101-verification-rehearsal-2|2024-01-01T00:00:00Z"
+# Full SHAs from experiments/e101-verification-sample-training.md (rehearsal 1).
+# The second sample must not reuse any of these commits.
+EXCLUDE_SAMPLE1_SHAS = frozenset({
+    "d79d5cbcd00ba889081f69255f5bb36a89e9dc5a",
+    "0c1fb579e01e9038b1b343a68ca86a241e1b08df",
+    "950abb6d1602a87d590a6ce2d139517b96c7603b",
+    "f1487d4dc52f141e21eeeaff6fbbdc06755b65da",
+    "99e8f248fe3c0ccf6c4f8b1b766032ce4dfc89db",
+    "bc88b986797b5d9df4f88b1c5b7f7fe3c01ea9fa",
+    "21a770993341eff413e8404db5f96d80ef0830eb",
+    "3fec9f129f11affca61ffe4c7460ba39c208b75b",
+    "8200a8c1498dcf81312fce9d297d55489a177467",
+    "68994217fbe253835989e7c1e3eeef5c653088d1",
+    "efa6c93fbe16d8b9104226e1e687ea92966f745f",
+    "471801e30a4432a79535e8a3a21685dc19e934c5",
+    "d0673488e389b36989f495d5006b78f0b9ff9527",
+    "8de05337485a2d7adf430fb78c0adcc6b306eeca",
+    "8d9dd2fd697e20026f239660a4fcc9b0d8667164",
+    "ddff7e400096bef5d7cb78f9da04aec1870b085e",
+    "59b167db1ba364422e1505e8e112f8447764cd22",
+    "bfa0edb1112c02e1e466aedd7154f39a6f95c54b",
+    "1e7d5bc43b740f56040ed564fac0a7ff56e8858a",
+    "7d39785e7a651f8a5fdbd8444909808ef77e69e6",
+})
+REDOS = re.compile(
+    r"\b(redos|re-?dos|catastrophic backtrack(?:ing)?|exponential backtrack(?:ing)?)\b",
+    re.IGNORECASE,
+)
+TYPING_TYPO_MSG = re.compile(
+    r"\b(typos?|typographical|typing errors?|type hints?|type annotations?)\b",
+    re.IGNORECASE,
+)
+REFACTOR_MSG = re.compile(
+    r"\b(refactor(?:ed|ing|s)?|renames?|renamed|extract(?:ed|ion)?(?:\s+class)?|create \w+ class)\b",
+    re.IGNORECASE,
+)
+ENHANCEMENT_MSG = re.compile(
+    r"^feat\b|:feat\b|feat:|\benhancement\b|\bproposal\b|\badds? option\b|\badd option\b|\badded option\b",
+    re.IGNORECASE,
+)
+BUG_WORDS = re.compile(
+    r"\b(bug|incorrect|wrong|crash|failure|failed|regression|broken|incorrectly)\b",
+    re.IGNORECASE,
+)
+ISSUE_CLOSE_TOKEN = re.compile(
+    r"\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#\d+\b",
+    re.IGNORECASE,
+)
+TYPING_OR_REFACTOR_PHRASE = re.compile(
+    r"\b(typos?|typographical|typing(?:\s+errors?)?|type hints?|type annotations?|"
+    r"refactor(?:ed|ing|s)?|renames?|renamed|extract(?:ed|ion)?(?:\s+class)?|"
+    r"create \w+ class|enhancement|proposal|adds? option|add option|added option)\b",
+    re.IGNORECASE,
+)
+ASSERT_CALL_NAMES = frozenset({
+    "raises", "warns", "deprecated_call", "fail",
+    "assert_equal", "assert_allclose", "assert_array_equal",
+    "assert_array_almost_equal", "assert_almost_equal",
+    "assert_raises", "assertAlmostEqual", "assertEqual",
+    "assertRaises", "assertWarns", "assertTrue", "assertFalse",
+    "assertIs", "assertIsNone", "assertIsNotNone", "assertIn",
+    "assertNotIn", "assertRaisesRegex", "assertWarnsRegex",
+})
+ASSERT_LINE_RE = re.compile(
+    r"\b(assert|pytest\.raises|pytest\.warns|pytest\.fail|self\.assert|self\.fail|"
+    r"assert_equal|assert_allclose|assert_array_equal|assertParse|assertRaises)\b"
+)
+FIX_TYPO_CLAUSE = re.compile(
+    r"\b(?:fix(?:ed|es|ing)?|bugfix)\s+(?:a\s+number\s+of\s+minor\s+|more\s+|a\s+few\s+|some\s+|test\s+suite\s+|the\s+)*(?:typos?|typographical(?:\s+errors?)?|typing(?:\s+errors?)?|type\s+hints?|type\s+annotations?)\b",
+    re.IGNORECASE,
+)
+TEST_DEF_RE = re.compile(r"^\s*(?:async\s+)?def\s+(test_\w+|\w+_test)\s*\(", re.MULTILINE)
+LIT_IN_LINE = re.compile(r"""('([^'\\]|\\.)*'|"([^"\\]|\\.)*"|\b\d+(?:\.\d+)?\b)""")
 
 
 def parse_cut(value: str) -> dt.datetime:
@@ -193,6 +268,8 @@ def issue_numbers(message: str) -> list[int]:
 def exclusion_reason(message: str, paths: list[str]) -> str | None:
     if SECURITY.search(message):
         return "security"
+    if REDOS.search(message):
+        return "redos-or-catastrophic-backtracking"
     if paths and all(is_doc_path(p) for p in paths):
         return "docs-only"
     non_docs = [p for p in paths if not is_doc_path(p)]
@@ -226,6 +303,486 @@ def exclusion_reason(message: str, paths: list[str]) -> str | None:
     return None
 
 
+
+def _strip_locs(node: ast.AST) -> ast.AST:
+    for n in ast.walk(node):
+        for attr in ("lineno", "col_offset", "end_lineno", "end_col_offset"):
+            if hasattr(n, attr):
+                try:
+                    setattr(n, attr, 0)
+                except Exception:
+                    pass
+        if hasattr(n, "ctx"):
+            try:
+                n.ctx = ast.Load()
+            except Exception:
+                pass
+    return node
+
+
+def _dump(node: ast.AST) -> str:
+    return ast.dump(_strip_locs(copy.deepcopy(node)), include_attributes=False)
+
+
+def _call_name(func: ast.AST) -> str:
+    if isinstance(func, ast.Name):
+        return func.id
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return ""
+
+
+def _is_test_function(name: str) -> bool:
+    return name.startswith("test") or name.endswith("_test")
+
+
+def _function_qualname(stack: list[str], name: str) -> str:
+    return ".".join(stack + [name]) if stack else name
+
+
+def _walk_test_functions(tree: ast.AST) -> set[str]:
+    found: set[str] = set()
+
+    def visit(node: ast.AST, stack: list[str]) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if _is_test_function(node.name):
+                found.add(_function_qualname(stack, node.name))
+            for child in ast.iter_child_nodes(node):
+                visit(child, stack + [node.name])
+            return
+        if isinstance(node, ast.ClassDef):
+            for child in ast.iter_child_nodes(node):
+                visit(child, stack + [node.name])
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child, stack)
+
+    visit(tree, [])
+    return found
+
+
+def _is_assertion_call(func: ast.AST) -> bool:
+    name = _call_name(func)
+    if name in ASSERT_CALL_NAMES or name.startswith("assertParse") or name.startswith("assertRaises"):
+        return True
+    if isinstance(func, ast.Attribute):
+        if name.startswith("assert") or name == "fail":
+            return True
+        # numpy.testing.assert_* / np.testing.assert_*
+        if name.startswith("assert_") and _call_name(func.value) in {"testing", "np", "numpy"}:
+            return True
+        if name.startswith("assert_") and isinstance(func.value, ast.Attribute) and func.value.attr == "testing":
+            return True
+    return False
+
+
+def _assertion_nodes(tree: ast.AST) -> list[ast.AST]:
+    out: list[ast.AST] = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assert):
+            out.append(n)
+        elif isinstance(n, ast.Call) and _is_assertion_call(n.func):
+            out.append(n)
+        elif isinstance(n, ast.With):
+            for item in n.items:
+                if isinstance(item.context_expr, ast.Call) and _is_assertion_call(item.context_expr.func):
+                    out.append(item.context_expr)
+        elif isinstance(n, ast.AsyncWith):
+            for item in n.items:
+                if isinstance(item.context_expr, ast.Call) and _is_assertion_call(item.context_expr.func):
+                    out.append(item.context_expr)
+    return out
+
+
+def _replace_constants(node: ast.AST) -> ast.AST:
+    n = _strip_locs(copy.deepcopy(node))
+    for c in ast.walk(n):
+        if isinstance(c, ast.Constant):
+            c.value = "LIT"
+    return n
+
+
+def _replace_ids_and_constants(node: ast.AST) -> ast.AST:
+    n = _replace_constants(node)
+    for c in ast.walk(n):
+        if isinstance(c, ast.Name):
+            c.id = "ID"
+        elif isinstance(c, ast.Attribute):
+            c.attr = "ID"
+        elif isinstance(c, ast.arg):
+            c.arg = "ID"
+    return n
+
+
+def _const_skel(node: ast.AST) -> str:
+    return ast.dump(_replace_constants(node), include_attributes=False)
+
+
+def _full_skel(node: ast.AST) -> str:
+    return ast.dump(_replace_ids_and_constants(node), include_attributes=False)
+
+
+def _parametrize_cases(tree: ast.AST) -> set[str]:
+    found: set[str] = set()
+
+    def deco_is_parametrize(d: ast.AST) -> bool:
+        node = d
+        if isinstance(node, ast.Call):
+            func = node.func
+        else:
+            func = node
+        # pytest.mark.parametrize or parametrize
+        name = _call_name(func)
+        return name == "parametrize"
+
+    def visit(node: ast.AST, stack: list[str]) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            q = _function_qualname(stack, node.name)
+            for d in node.decorator_list:
+                if not deco_is_parametrize(d) or not isinstance(d, ast.Call) or len(d.args) < 2:
+                    continue
+                argnames = _dump(d.args[0])
+                cases = d.args[1]
+                elements: list[ast.AST] = []
+                if isinstance(cases, (ast.List, ast.Tuple)):
+                    elements = list(cases.elts)
+                else:
+                    elements = [cases]
+                for el in elements:
+                    found.add(f"{q}|{argnames}|{_dump(el)}")
+            for child in ast.iter_child_nodes(node):
+                visit(child, stack + [node.name])
+            return
+        if isinstance(node, ast.ClassDef):
+            for child in ast.iter_child_nodes(node):
+                visit(child, stack + [node.name])
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child, stack)
+
+    visit(tree, [])
+    return found
+
+
+def _parse_source(src: str, path: str) -> ast.AST | None:
+    if not src or not src.strip():
+        return ast.parse("", filename=path)
+    try:
+        return ast.parse(src, filename=path)
+    except SyntaxError:
+        return None
+
+
+def _blob(repo: str, treeish: str, path: str) -> str | None:
+    out = run_git(repo, ["show", f"{treeish}:{path}"], check=False)
+    # git show prints to stderr and empty stdout if missing
+    proc_ok = run_git(repo, ["cat-file", "-e", f"{treeish}:{path}"], check=False)
+    # run_git doesn't give return code. Use file_exists_at if present.
+    return out if file_exists_at(repo, treeish, path) else None
+
+
+def _line_test_names(src: str) -> set[str]:
+    return set(TEST_DEF_RE.findall(src or ""))
+
+
+def _line_assert_skels(src: str) -> set[str]:
+    skels = set()
+    for line in (src or "").splitlines():
+        if ASSERT_LINE_RE.search(line):
+            skels.add(LIT_IN_LINE.sub("LIT", line.strip()))
+    return skels
+
+
+def test_path_has_new_test_or_assertion(repo: str, sha: str, parent: str | None, path: str) -> bool:
+    pre_src = _blob(repo, parent, path) if parent else None
+    post_src = _blob(repo, sha, path)
+    if post_src is None:
+        return False
+    pre_src = pre_src or ""
+    pre_tree = _parse_source(pre_src, path)
+    post_tree = _parse_source(post_src, path)
+    if pre_tree is None or post_tree is None:
+        if _line_test_names(post_src) - _line_test_names(pre_src):
+            return True
+        if _line_assert_skels(post_src) - _line_assert_skels(pre_src):
+            return True
+        return False
+    if _walk_test_functions(post_tree) - _walk_test_functions(pre_tree):
+        return True
+    if _parametrize_cases(post_tree) - _parametrize_cases(pre_tree):
+        return True
+    post_asserts = _assertion_nodes(post_tree)
+    pre_asserts = _assertion_nodes(pre_tree)
+    pre_const = [ _const_skel(a) for a in pre_asserts ]
+    pre_const_set = set(pre_const)
+    new_const = any(_const_skel(a) not in pre_const_set for a in post_asserts)
+    if not new_const:
+        return False
+    pre_full = list(_full_skel(a) for a in pre_asserts)
+    post_full = list(_full_skel(a) for a in post_asserts)
+    # One-to-one: if every post fully-stripped skeleton can be matched to a unique pre, it's rename/literal only.
+    pre_counts: dict[str, int] = defaultdict(int)
+    for s in pre_full:
+        pre_counts[s] += 1
+    unmatched = False
+    for s in post_full:
+        if pre_counts.get(s, 0) > 0:
+            pre_counts[s] -= 1
+        else:
+            unmatched = True
+            break
+    return unmatched
+
+
+def has_new_test_or_assertion(repo: str, sha: str, test_paths: list[str]) -> bool:
+    parent = commit_parent(repo, sha)
+    for path in test_paths:
+        if test_path_has_new_test_or_assertion(repo, sha, parent, path):
+            return True
+    return False
+
+
+def _is_typing_import(node: ast.AST) -> bool:
+    mods = {"typing", "typing_extensions", "collections.abc"}
+    if isinstance(node, ast.Import):
+        return bool(node.names) and all((a.name.split(".")[0] in mods) for a in node.names)
+    if isinstance(node, ast.ImportFrom):
+        mod = node.module or ""
+        return mod.split(".")[0] in mods or mod in mods
+    return False
+
+
+def _is_type_checking_test(test: ast.AST) -> bool:
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return True
+    if isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING":
+        return True
+    return False
+
+
+def _drop_docstring(body: list) -> list:
+    if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) and isinstance(body[0].value.value, str):
+        return body[1:]
+    return body
+
+
+class _TypingStripper(ast.NodeTransformer):
+    def visit_Import(self, node: ast.Import) -> ast.AST | None:
+        if _is_typing_import(node):
+            return None
+        return self.generic_visit(node)
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> ast.AST | None:
+        if _is_typing_import(node):
+            return None
+        return self.generic_visit(node)
+
+    def visit_Call(self, node: ast.Call) -> ast.AST:
+        self.generic_visit(node)
+        if _call_name(node.func) == "cast" and len(node.args) >= 2:
+            return node.args[1]
+        return node
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> ast.AST | None:
+        self.generic_visit(node)
+        if node.value is not None:
+            return ast.Assign(targets=[node.target], value=node.value)
+        return None
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        node.returns = None
+        for a in list(node.args.args) + list(node.args.kwonlyargs) + list(node.args.posonlyargs or []):
+            a.annotation = None
+        if node.args.vararg is not None:
+            node.args.vararg.annotation = None
+        if node.args.kwarg is not None:
+            node.args.kwarg.annotation = None
+        node.body = _drop_docstring(node.body)
+        return node
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> ast.AST:
+        self.generic_visit(node)
+        node.returns = None
+        for a in list(node.args.args) + list(node.args.kwonlyargs) + list(node.args.posonlyargs or []):
+            a.annotation = None
+        if node.args.vararg is not None:
+            node.args.vararg.annotation = None
+        if node.args.kwarg is not None:
+            node.args.kwarg.annotation = None
+        node.body = _drop_docstring(node.body)
+        return node
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> ast.AST:
+        self.generic_visit(node)
+        node.body = _drop_docstring(node.body)
+        return node
+
+    def visit_If(self, node: ast.If) -> ast.AST | list:
+        self.generic_visit(node)
+        if _is_type_checking_test(node.test):
+            return node.orelse
+        return node
+
+    def visit_Module(self, node: ast.Module) -> ast.AST:
+        self.generic_visit(node)
+        node.body = _drop_docstring(node.body)
+        return node
+
+
+def _strip_typing_tree(tree: ast.AST) -> ast.AST:
+    stripped = _TypingStripper().visit(copy.deepcopy(tree))
+    return _strip_locs(stripped)
+
+
+def _normalize_ids_tree(tree: ast.AST) -> ast.AST:
+    n = copy.deepcopy(tree)
+    for c in ast.walk(n):
+        if isinstance(c, ast.Name):
+            c.id = "ID"
+        elif isinstance(c, ast.Attribute):
+            c.attr = "ID"
+        elif isinstance(c, ast.arg):
+            c.arg = "ID"
+        elif isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            c.name = "ID"
+    return _strip_locs(n)
+
+
+def _only_string_constants_differ(pre: ast.AST, post: ast.AST) -> bool:
+    """True if dumps match after all Constant values are replaced."""
+    def scrub(tree):
+        t = copy.deepcopy(tree)
+        for c in ast.walk(t):
+            if isinstance(c, ast.Constant):
+                c.value = "LIT"
+        return _strip_locs(t)
+    return ast.dump(scrub(pre), include_attributes=False) == ast.dump(scrub(post), include_attributes=False)
+
+
+def product_diff_kind(repo: str, sha: str, paths: list[str]) -> str | None:
+    """Return 'typing', 'rename', 'string-constants', or None (behavioural / unknown)."""
+    parent = commit_parent(repo, sha)
+    product = [p for p in paths if p.endswith(".py") and not is_test_path(p)]
+    if not product:
+        return None
+    all_typing = True
+    all_rename = True
+    all_strings = True
+    any_parsed = False
+    for path in product:
+        pre_src = (_blob(repo, parent, path) or "") if parent else ""
+        post_src = _blob(repo, sha, path)
+        if post_src is None and not pre_src:
+            continue
+        post_src = post_src or ""
+        pre_tree = _parse_source(pre_src, path)
+        post_tree = _parse_source(post_src, path)
+        if pre_tree is None or post_tree is None:
+            # Conservative: cannot prove a non-behavioural class.
+            return None
+        any_parsed = True
+        pre_s = _strip_typing_tree(pre_tree)
+        post_s = _strip_typing_tree(post_tree)
+        if ast.dump(pre_s, include_attributes=False) != ast.dump(post_s, include_attributes=False):
+            all_typing = False
+        pre_n = _normalize_ids_tree(pre_s)
+        post_n = _normalize_ids_tree(post_s)
+        if ast.dump(pre_n, include_attributes=False) != ast.dump(post_n, include_attributes=False):
+            all_rename = False
+        if not _only_string_constants_differ(pre_s, post_s):
+            all_strings = False
+    if not any_parsed:
+        return None
+    if all_typing:
+        return "typing"
+    if all_rename:
+        return "rename"
+    if all_strings:
+        return "string-constants"
+    return None
+
+
+def stripped_fix_message(message: str) -> str:
+    text = FIX_TYPO_CLAUSE.sub(" ", message)
+    text = ISSUE_CLOSE_TOKEN.sub(" ", text)
+    text = TYPING_OR_REFACTOR_PHRASE.sub(" ", text)
+    return text
+
+
+def typo_typing_refactor_reason(message: str, subject: str, kind: str | None) -> str | None:
+    if kind == "typing":
+        return "typing-or-comment-only"
+    if kind == "rename":
+        return "rename-only-refactor"
+    if kind == "string-constants" and TYPING_TYPO_MSG.search(message):
+        return "typo-only-strings"
+    subj = subject or message.splitlines()[0] if message else ""
+    if TYPING_TYPO_MSG.search(subj):
+        return "typing-or-typo-message"
+    stripped = stripped_fix_message(message)
+    still_fix = bool(FIX_LIKE.search(stripped) or BUG_WORDS.search(stripped))
+    if not still_fix and (
+        REFACTOR_MSG.search(subj) or ENHANCEMENT_MSG.search(subj) or REFACTOR_MSG.search(message)
+        or ENHANCEMENT_MSG.search(message)
+        or TYPING_TYPO_MSG.search(message)
+        or kind in {"typing", "rename", "string-constants"}
+    ):
+        return "message-keyword-only"
+    return None
+
+
+def ancestor_set(repo: str, t_sha: str) -> set[str]:
+    out = run_git(repo, ["rev-list", t_sha])
+    return {line.strip() for line in out.splitlines() if line.strip()}
+
+
+def function_qualnames_in_blob(repo: str, treeish: str, path: str) -> set[str] | None:
+    src = _blob(repo, treeish, path)
+    if src is None:
+        return set()
+    tree = _parse_source(src, path)
+    if tree is None:
+        return None
+    found: set[str] = set()
+
+    def visit(node: ast.AST, stack: list[str]) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            found.add(_function_qualname(stack, node.name))
+            for child in ast.iter_child_nodes(node):
+                visit(child, stack + [node.name])
+            return
+        if isinstance(node, ast.ClassDef):
+            for child in ast.iter_child_nodes(node):
+                visit(child, stack + [node.name])
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child, stack)
+
+    visit(tree, [])
+    return found
+
+
+def apply_primary_region(regions: list[dict]) -> tuple[list[dict], list[dict]]:
+    if len(regions) <= 1:
+        return list(regions), []
+    ordered = sorted(
+        regions,
+        key=lambda r: (
+            -int(r.get("intersection") or 0),
+            -(int(r.get("end_line") or 0) - int(r.get("start_line") or 0) + 1),
+            r.get("path") or "",
+            r.get("qualname") or "",
+            int(r.get("start_line") or 0),
+        ),
+    )
+    kept = [ordered[0]]
+    discarded = ordered[1:]
+    for r in discarded:
+        r["capped_out"] = False
+        r["not_primary"] = True
+    return kept, discarded
+
 def guard_repo(github_repo: str) -> None:
     key = github_repo.strip().lower()
     if key in EVAL_REPOS or any(key.endswith("/" + ev.split("/")[1]) for ev in EVAL_REPOS):
@@ -243,7 +800,7 @@ def load_commits(repo: str) -> list[dict]:
         [
             "log",
             "--no-merges",
-            "--format=%x1e%H%x1f%cI%x1f%an%x1f%ae%x1f%s%x1f%B%x1d",
+            "--format=%x1e%H%x1f%cI%x1f%aI%x1f%an%x1f%ae%x1f%s%x1f%B%x1d",
             "--name-only",
         ],
     )
@@ -257,14 +814,17 @@ def load_commits(repo: str) -> list[dict]:
         else:
             header, names = rec, ""
         parts = header.split("\x1f")
-        if len(parts) < 6:
+        if len(parts) < 7:
             continue
-        sha, cdate, an, ae, subject, body = parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
+        sha, cdate, adate, an, ae, subject, body = (
+            parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], parts[6],
+        )
         paths = [p for p in names.splitlines() if p.strip()]
         commits.append(
             {
                 "sha": sha,
                 "committer_date": cdate,
+                "author_date": adate,
                 "author_name": an,
                 "author_email": ae,
                 "subject": subject,
@@ -616,17 +1176,24 @@ def diff_numstat(repo: str, sha: str) -> dict[str, int]:
     return {"files": files, "insertions": added, "deletions": deleted}
 
 
-def classify_commits(commits: list[dict], cut: dt.datetime) -> tuple[list[dict], list[dict], dict]:
+def classify_commits(
+    repo: str,
+    commits: list[dict],
+    cut: dt.datetime,
+    t_sha: str,
+) -> tuple[list[dict], list[dict], dict]:
     post_a = []
     pre_a = []
     counters: dict[str, Any] = defaultdict(int)
     excluded: dict[str, int] = defaultdict(int)
+    ancestors = ancestor_set(repo, t_sha)
     for commit in commits:
         try:
-            when = parse_date(commit["committer_date"])
-        except ValueError:
+            author_when = parse_date(commit["author_date"])
+        except (ValueError, KeyError):
             continue
-        post = when >= cut
+        in_t_tree = commit["sha"] in ancestors
+        post = (author_when >= cut) and not in_t_tree
         if post:
             counters["post_t_non_merge"] += 1
         if is_bot(commit["author_name"], commit["author_email"]):
@@ -646,13 +1213,26 @@ def classify_commits(commits: list[dict], cut: dt.datetime) -> tuple[list[dict],
             **commit,
             "test_paths": test_paths,
             "issue_refs": issue_numbers(commit["message"]),
-            "when": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "when": author_when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "author_when": author_when.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
-        if test_paths and is_fix:
+        if not (test_paths and is_fix):
+            continue
+        # DR-008 Path A tightening (only on otherwise fix+test commits).
+        kind = product_diff_kind(repo, commit["sha"], commit["paths"])
+        tight = typo_typing_refactor_reason(commit["message"], commit["subject"], kind)
+        if tight:
             if post:
-                post_a.append(rec)
-            else:
-                pre_a.append(rec)
+                excluded[tight] += 1
+            continue
+        if not has_new_test_or_assertion(repo, commit["sha"], test_paths):
+            if post:
+                excluded["no-new-test-or-assertion"] += 1
+            continue
+        if post:
+            post_a.append(rec)
+        elif in_t_tree:
+            pre_a.append(rec)
     counters["post_t_excluded"] = dict(excluded)
     return post_a, pre_a, dict(counters)
 
@@ -910,6 +1490,13 @@ def attribute_commit(
         if not t_path or not is_candidate_source(t_path):
             continue
         changed = changed_functions_in_file(repo, parent, sha, f)
+        # DR-008 C2/C3: fallback only for functions that already existed in the parent tree.
+        parent_path_for_qn = f.get("old_path") or ppath
+        parent_qns = function_qualnames_in_blob(repo, parent, parent_path_for_qn) if parent else set()
+        if parent_qns is None:
+            changed = []
+        else:
+            changed = [c for c in changed if c["qualname"] in parent_qns]
         matches = fallback_match_file(changed, t_path, regions_by_path.get(t_path, []))
         for rec in matches:
             key = region_key(rec)
@@ -919,7 +1506,10 @@ def attribute_commit(
 
     pre_cap = list(hit_keys.values())
     kept, discarded = apply_region_cap(pre_cap, REGION_CAP)
-    regions = kept
+    primary, not_primary = apply_primary_region(kept)
+    for r in not_primary:
+        discarded.append(r)
+    regions = primary
     reasons_out = []
     if not regions:
         if unmapped_added_after and not mapped_any:
@@ -1121,7 +1711,7 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
     print(f"  snapshot {t_sha[:12]}", flush=True)
     commits = load_commits(repo_dir)
     print(f"  loaded {len(commits)} non-merge commits", flush=True)
-    post_a, pre_a, counters = classify_commits(commits, cut)
+    post_a, pre_a, counters = classify_commits(repo_dir, commits, cut, t_sha)
     print(f"  post-T Path A candidates: {len(post_a)}; test-changing: {counters.get('post_t_changes_tests')}", flush=True)
 
     tree_files = list_tree_files(repo_dir, t_sha)
@@ -1173,6 +1763,7 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             "sha": commit["sha"],
             "subject": commit["subject"][:200],
             "committer_date": commit["committer_date"],
+            "author_date": commit.get("author_date"),
             "issue_refs": commit["issue_refs"],
             "test_paths": commit["test_paths"],
             "diff": stats,
@@ -1318,30 +1909,36 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
     }
 
 
-def pick_sample(results: list[dict], sample_size: int) -> list[dict]:
+def pick_sample(
+    results: list[dict],
+    sample_size: int,
+    seed: str = SAMPLE_SEED_2,
+    exclude_shas: set[str] | frozenset[str] | None = None,
+) -> list[dict]:
+    exclude_shas = exclude_shas or frozenset()
     triples = []
     for repo in results:
         for item in repo["attributed"]:
             if not item["regions"]:
                 continue
-            # Diversify: one region per commit, first by (path, qualname).
-            region = sorted(
-                item["regions"],
-                key=lambda r: (r["path"], r["qualname"], r["start_line"]),
-            )[0]
+            if item["sha"] in exclude_shas:
+                continue
+            # Official credit is already the primary region only.
+            region = item["regions"][0]
             triples.append(
                 {
                     "github_repo": repo["github_repo"],
                     "sha": item["sha"],
                     "subject": item["subject"],
                     "committer_date": item["committer_date"],
+                    "author_date": item.get("author_date"),
                     "issue_refs": item["issue_refs"],
                     "test_paths": item["test_paths"],
                     "diff": item["diff"],
                     "region": region,
                 }
             )
-    rng = random.Random(int.from_bytes(hashlib.sha256(SAMPLE_SEED.encode()).digest()[:8], "big"))
+    rng = random.Random(int.from_bytes(hashlib.sha256(seed.encode()).digest()[:8], "big"))
     by_repo: dict[str, list[dict]] = defaultdict(list)
     for t in triples:
         by_repo[t["github_repo"]].append(t)
@@ -1373,24 +1970,32 @@ def pick_sample(results: list[dict], sample_size: int) -> list[dict]:
 
 def render_sample_markdown(sample: list[dict], seed: str, sample_size: int) -> str:
     lines = [
-        "# E101 training verification rehearsal sample",
+        "# E101 training verification rehearsal sample 2",
         "",
         "- **Date:** 2026-11-29",
-        "- **Status:** Training rehearsal only. No prospector or baseline",
-        "  scores are included. Evaluation repositories are not in this",
-        "  sample and were not inspected.",
-        "- **Protocol:** [E101](E101-real-repo-replay.md), [DR-006](../decisions/DR-006-e101-pre-census-defaults.md)",
+        "- **Status:** Training rehearsal only, under DR-007 + DR-008.",
+        "  No prospector or baseline scores are included. Evaluation",
+        "  repositories are not in this sample and were not inspected.",
+        "- **Protocol:** [E101](E101-real-repo-replay.md),",
+        "  [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),",
+        "  [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md),",
+        "  [DR-008](../decisions/DR-008-proposed-verification-tightening.md)",
         f"- **Sample seed:** `{seed}`",
+        "- **Exclusion:** every commit from the first rehearsal",
+        "  (`e101-verification-sample-training.md`) is excluded.",
         f"- **Target size:** {sample_size}; **drawn:** {len(sample)}",
+        *(["- **Note:** fewer than 20 attributed training fixes remained after exclusions, so the sample is the full remaining set."] if len(sample) < sample_size else []),
         "",
         "## Who should review this",
         "",
         "A **separate agent** — not the agent that implemented the",
         "training census, attribution prototype, or any later scores —",
         "should re-judge each item: does it meet the official Path A",
-        "definition (a post-T bug-fix commit that adds or changes a",
-        "regression test, after the exclusion list)? Answer yes, no, or",
-        "unsure. The reviewer must not be shown prospector or baseline",
+        "definition under DR-007 + DR-008 (a post-T, author-date,",
+        "bug-fix commit that adds a new test function, parametrize",
+        "case, or assertion, after the exclusion list, attributed to",
+        "the listed pre-T primary region)? Answer yes, no, or unsure.",
+        "The reviewer must not be shown prospector or baseline",
         "scores or ranks.",
         "",
         "The implementing agent that prepared this sheet must **not**",
@@ -1419,6 +2024,7 @@ def render_sample_markdown(sample: list[dict], seed: str, sample_size: int) -> s
                 "",
                 f"- Repository: `{item['github_repo']}`",
                 f"- Commit: `{item['sha']}`",
+                f"- Author date: {item.get('author_date') or '(not recorded)'}",
                 f"- Committer date: {item['committer_date']}",
                 f"- Subject: {item['subject']}",
                 f"- Diff stats: {d.get('files', 0)} files, +{d.get('insertions', 0)} / −{d.get('deletions', 0)}",
@@ -1467,7 +2073,16 @@ def main(argv: list[str] | None = None) -> int:
         repo_dir = os.path.join(args.clones_dir, dirname)
         results.append(process_repo(github_repo, repo_dir, cut))
 
-    sample = pick_sample(results, args.sample_size) if args.sample_out else []
+    sample = (
+        pick_sample(
+            results,
+            args.sample_size,
+            seed=SAMPLE_SEED_2,
+            exclude_shas=EXCLUDE_SAMPLE1_SHAS,
+        )
+        if args.sample_out
+        else []
+    )
     slim_repos = []
     for repo in results:
         rec = dict(repo)
@@ -1476,26 +2091,29 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "schema_version": 1,
         "study": "E101",
-        "kind": "training-census-attribution-baselines-dr007",
+        "kind": "training-census-attribution-baselines-dr008",
         "scored_prospector": False,
         "evaluation_repos_inspected": False,
         "cut_t": cut.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "amendment": "DR-007",
+        "amendment": "DR-008",
         "outcome": "path_a_only",
         "k": 20,
         "retrieved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "retrieved_at_zone_note": "UTC; report in America/Vancouver (UTC-7)",
         "script": "scripts/e101_training_census.py",
         "note": (
-            "Training only, under DR-007 (floor 10; exact then unique-leaf "
-            "fallback; cap of 8). No prospector composite was scored or "
-            "tuned. Evaluation repositories were not cloned or inspected. "
-            "The original verification sample file was not regenerated."
+            "Training only, under DR-007 + DR-008 (floor 10; exact then "
+            "unique-leaf fallback narrowed by parent-existence; cap of 8 "
+            "as a backstop; primary-region credit; new test or assertion; "
+            "typing/typo/refactor and keyword-only exclusions; ReDoS "
+            "excluded; post-T by author date). No prospector composite was "
+            "scored or tuned. Evaluation repositories were not cloned or "
+            "inspected. The first verification sample file was not edited."
         ),
         "repos": slim_repos,
     }
     if args.sample_out:
-        summary["verification_sample_seed"] = SAMPLE_SEED
+        summary["verification_sample_seed"] = SAMPLE_SEED_2
         summary["verification_sample_ids"] = [
             {"sample_id": s["sample_id"], "github_repo": s["github_repo"], "sha": s["sha"]}
             for s in sample
@@ -1508,7 +2126,7 @@ def main(argv: list[str] | None = None) -> int:
         fh.write("\n")
     print(f"wrote {args.json_out}", flush=True)
     if args.sample_out:
-        text = render_sample_markdown(sample, SAMPLE_SEED, args.sample_size)
+        text = render_sample_markdown(sample, SAMPLE_SEED_2, args.sample_size)
         with open(args.sample_out, "w", encoding="utf-8") as fh:
             fh.write(text)
         print(f"wrote {args.sample_out}", flush=True)
