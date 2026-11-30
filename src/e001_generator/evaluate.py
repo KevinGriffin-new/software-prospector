@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from e001_generator.constants import PRECISION_AT_K, REVIEWER_MINUTES_PER_FLAG
-from e001_generator.freeze import assert_eval_permitted
+from e001_generator.freeze import EvalGuardError, assert_eval_permitted
 from e001_generator.gitutil import git
 from e001_generator.labels import load_labels
 from e001_generator.ranking import load_tunables, score_fixture, top_k_ids
@@ -42,11 +42,11 @@ def _repair_diff(repo: Path, fix: str, path: str) -> str:
     return git(repo, "diff", "-U0", f"{fix}^..{fix}", "--", path)
 
 
-def attributed_positive_ids(fixture_path) -> set[str]:
+def attributed_positive_ids(fixture_path, *, allow_eval: bool = False) -> set[str]:
     """Region ids whose span at T intersects a post-T artifact or repair diff."""
     fixture_path = Path(fixture_path)
     info = load_fixture(fixture_path)
-    labels = load_labels(fixture_path)  # evaluator only; eval seeds sealed unless allowed
+    labels = load_labels(fixture_path, allow_eval=allow_eval)
     repo = fixture_path / "repo"
     hits: set[str] = set()
     overlaps_reported: list[tuple[str, str]] = []
@@ -100,9 +100,9 @@ def effort_yield(ranked_ids: list[str], positive_ids: set[str], k: int = PRECISI
 METHODS = ("prospector", "churn_only", "file_size_only", "recency_only", "random")
 
 
-def evaluate_fixture(fixture_path, tunables: dict) -> dict:
+def evaluate_fixture(fixture_path, tunables: dict, *, allow_eval: bool = False) -> dict:
     scored = score_fixture(fixture_path, tunables)
-    positives = attributed_positive_ids(fixture_path)
+    positives = attributed_positive_ids(fixture_path, allow_eval=allow_eval)
     k = int(tunables.get("k", PRECISION_AT_K))
     methods = {}
     for name in METHODS:
@@ -145,14 +145,20 @@ def evaluate_seeds(
     If the list includes evaluation seeds 1-10, the freeze guard runs first.
     """
     seeds = parse_seed_list(seeds)
-    if require_eval_guard and has_eval_seeds(seeds):
+    allow_eval = False
+    if has_eval_seeds(seeds):
+        if not require_eval_guard:
+            raise EvalGuardError(
+                "refusing to score evaluation seeds 1-10 with require_eval_guard=False"
+            )
         assert_eval_permitted(seeds, tunables_path, repo=repo)
+        allow_eval = True
     tunables = load_tunables(tunables_path)
     per_seed = []
     for seed in seeds:
         if seed not in fixtures:
             raise KeyError(f"no fixture provided for seed {seed}")
-        per_seed.append(evaluate_fixture(fixtures[seed], tunables))
+        per_seed.append(evaluate_fixture(fixtures[seed], tunables, allow_eval=allow_eval))
     means = {}
     for name in METHODS:
         means[name] = _mean([s["methods"][name]["precision_at_k"] for s in per_seed])

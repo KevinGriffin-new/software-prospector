@@ -9,6 +9,7 @@ from pathlib import Path
 
 from e001_generator.constants import PRECISION_AT_K, PROSPECTOR_FEATURE_KEYS
 from e001_generator.features import compute_region_features
+from e001_generator.generator import core_config_hash
 from e001_generator.scorer import load_fixture
 
 
@@ -89,7 +90,16 @@ def score_fixture(fixture_path, tunables: dict) -> dict:
         "file_size_only": _rank(ids, [float(r["file_size"]) for r in zrows]),
         "recency_only": _rank(ids, [float(r["recency"]) for r in zrows]),
     }
-    rng = random.Random(f"e001-random-baseline|{seed}|{info['manifest'].get('config_hash','')}")
+    # Seed the random baseline with core_config_hash so footprint keys in the
+    # published config_hash cannot change the draw (DR-004). Default 0.2.1
+    # has core_config_hash == config_hash, so historical default-family
+    # random rankings are unchanged.
+    manifest = info["manifest"]
+    core_hash = manifest.get("core_config_hash")
+    if not core_hash:
+        cfg = manifest.get("config")
+        core_hash = core_config_hash(cfg) if cfg is not None else manifest.get("config_hash", "")
+    rng = random.Random(f"e001-random-baseline|{seed}|{core_hash}")
     rand_scores = [rng.random() for _ in ids]
     methods["random"] = _rank(ids, rand_scores)
     return {

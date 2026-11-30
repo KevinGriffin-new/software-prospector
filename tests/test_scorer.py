@@ -18,7 +18,7 @@ from e001_generator.evaluate import (  # noqa: E402
     evaluate_seeds,
     precision_at_k,
 )
-from e001_generator.freeze import EvalGuardError, assert_eval_permitted, frozen_tag_exists  # noqa: E402
+from e001_generator.freeze import EvalGuardError, assert_eval_permitted  # noqa: E402
 from e001_generator.generator import generate  # noqa: E402
 from e001_generator.ranking import load_tunables, score_fixture  # noqa: E402
 from e001_generator.seeds import SeedGuardError, assert_training_only  # noqa: E402
@@ -30,6 +30,7 @@ EQUAL_WEIGHTS = {
         "churn": 0.0,
         "co_change": 0.0,
         "fix_after_change_lag": 0.0,
+        "fix_after_change_lag_region": 0.0,
         "coverage_gap": 1.0,
         "assertion_density": 1.0,
     },
@@ -60,15 +61,20 @@ class SeedGuardTests(unittest.TestCase):
         self.assertEqual(len(seeds), 30)
 
     def test_eval_guard_refuses_without_frozen_tag(self):
-        self.assertFalse(frozen_tag_exists())
+        # Use an isolated repo so this assertion stays valid after the
+        # project repository itself is tagged e001-frozen (DR-004).
+        import subprocess
         with tempfile.TemporaryDirectory() as td:
-            tun = Path(td) / "tunables.json"
+            repo = Path(td)
+            (repo / "config").mkdir()
+            tun = repo / "config" / "e001_tunables.json"
             tun.write_text(json.dumps(EQUAL_WEIGHTS), encoding="utf-8")
+            subprocess.check_call(["git", "init", "-b", "main", str(repo)], stdout=subprocess.DEVNULL)
             with self.assertRaises(EvalGuardError) as ctx:
-                assert_eval_permitted([1, 2, 3], tun)
+                assert_eval_permitted([1, 2, 3], tun, repo=repo)
             self.assertIn("e001-frozen", str(ctx.exception))
             # Training seeds do not require the tag.
-            assert_eval_permitted([101, 102], tun)
+            assert_eval_permitted([101, 102], tun, repo=repo)
 
 
 class ScorerNoLabelTests(unittest.TestCase):

@@ -29,12 +29,10 @@ from e001_generator.generator import (  # noqa: E402
     variant_label,
 )
 from e001_generator.labels import load_labels  # noqa: E402
-from e001_generator.ranking import load_tunables, score_fixture  # noqa: E402
+from e001_generator.ranking import score_fixture  # noqa: E402
 from e001_generator.scorer import inspect, load_fixture  # noqa: E402
 from e001_generator.seeds import SeedGuardError, assert_training_only  # noqa: E402
 from e001_generator.templates import TEMPLATES, render_function  # noqa: E402
-
-TUNABLES = ROOT / "config" / "e001_tunables.json"
 
 
 def _cut_text(fixture: Path, cut: str, path: str) -> str:
@@ -166,7 +164,17 @@ class DefaultPathAndNolinePlantTests(unittest.TestCase):
             labels_path.unlink()
             info = load_fixture(dest)
             view = inspect(dest)
-            tunables = load_tunables(TUNABLES)
+            tunables = {
+                "k": 5,
+                "weights": {
+                    "churn": 0.0,
+                    "co_change": 0.0,
+                    "fix_after_change_lag": 0.0,
+                    "fix_after_change_lag_region": 0.0,
+                    "coverage_gap": 1.0,
+                    "assertion_density": 1.0,
+                },
+            }
             scored = score_fixture(dest, tunables)
             self.assertNotIn("planted_footprint", view)
             self.assertIn("planted_footprint", info["manifest"])

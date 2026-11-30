@@ -1,23 +1,248 @@
 {
   "cv": {
     "mean_precision_at_k": 0.3866666666666666,
-    "n_folds": 5
+    "n_folds": 5,
+    "procedure": "nested_cv_signed_grid on default 0.2.1 family"
   },
   "cv_mean_precision_at_5": 0.3866666666666666,
+  "freeze_procedure": {
+    "lag_keys": [
+      "fix_after_change_lag",
+      "fix_after_change_lag_region"
+    ],
+    "lag_source": "kfold_select on planted family",
+    "non_lag_source": "kfold_select on unplanted family",
+    "planted_family": "0.5.0-delayed-verification-noline strength 0.70 lag_steps 3",
+    "unplanted_family": "default 0.2.1"
+  },
   "generator_version": "0.2.1",
   "in_sample_mean_precision_at_5": 0.4666666666666667,
   "k": 5,
   "normalize": "zscore_within_fixture",
-  "notes": "Weights were fit on training seeds only (DR-002). in_sample_mean_precision_at_5 is not the E001 result. Evaluation seeds 1-10 must not be scored until tag e001-frozen exists and this file matches the tagged blob.",
-  "objective": "mean_precision_at_5_grid_{-1,0,1}",
+  "notes": "Weights were fit on training seeds 101-130 only (DR-002 / DR-004). in_sample_mean_precision_at_5 and cv_mean_precision_at_5 are training-only numbers on the default 0.2.1 family; they are not the E001 result. Evaluation seeds 1-10 must not be scored until tag e001-frozen exists and this file matches the tagged blob. Training on the unplanted family predicts a null at the 0.15 margin because that family has no region-lag footprint.",
+  "objective": "DR-004 freeze: kfold_select signed grid {-1,0,1} (iteration-1 regularised single-vector procedure). Non-lag weights from the default 0.2.1 training family; fix_after_change_lag and fix_after_change_lag_region weights from the planted 0.5.0-delayed-verification-noline strength-0.70 training family. Both families use seeds 101-130 only.",
   "prospector_features": [
     "churn",
     "co_change",
     "fix_after_change_lag",
+    "fix_after_change_lag_region",
     "coverage_gap",
     "assertion_density"
   ],
   "tie_break": "region_id",
+  "training_report": {
+    "default": {
+      "baselines": {
+        "best_baseline": "random",
+        "best_baseline_precision_at_k": 0.39333333333333337,
+        "mean_precision_at_k": {
+          "churn_only": 0.36666666666666664,
+          "file_size_only": 0.38666666666666666,
+          "prospector": 0.4666666666666667,
+          "random": 0.39333333333333337,
+          "recency_only": 0.39333333333333337
+        }
+      },
+      "clears_0.15_margin": false,
+      "fit": {
+        "in_sample_mean_precision_at_5": 0.4666666666666667,
+        "in_sample_weights": {
+          "assertion_density": -1.0,
+          "churn": 0.0,
+          "co_change": 1.0,
+          "coverage_gap": -1.0,
+          "fix_after_change_lag": 0.0,
+          "fix_after_change_lag_region": 0.0
+        },
+        "kfold_cv_mean_precision_at_5": 0.3866666666666666,
+        "kfold_select_inner_mean_precision_at_5": 0.4666666666666666,
+        "kfold_select_weights": {
+          "assertion_density": -1.0,
+          "churn": 0.0,
+          "co_change": 1.0,
+          "coverage_gap": -1.0,
+          "fix_after_change_lag": 0.0,
+          "fix_after_change_lag_region": 0.0
+        },
+        "nested_cv_equal_weights": 0.36,
+        "nested_cv_signed_grid": 0.3866666666666666
+      },
+      "nested_cv_signed_weights_by_fold": [
+        {
+          "fold": 0,
+          "precision_at_k": 0.4666666666666666,
+          "weights": {
+            "assertion_density": -1.0,
+            "churn": 0.0,
+            "co_change": 1.0,
+            "coverage_gap": -1.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 0.0
+          }
+        },
+        {
+          "fold": 1,
+          "precision_at_k": 0.3333333333333333,
+          "weights": {
+            "assertion_density": 0.0,
+            "churn": -1.0,
+            "co_change": -1.0,
+            "coverage_gap": 0.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 0.0
+          }
+        },
+        {
+          "fold": 2,
+          "precision_at_k": 0.5,
+          "weights": {
+            "assertion_density": -1.0,
+            "churn": 0.0,
+            "co_change": 1.0,
+            "coverage_gap": -1.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 0.0
+          }
+        },
+        {
+          "fold": 3,
+          "precision_at_k": 0.3,
+          "weights": {
+            "assertion_density": 1.0,
+            "churn": -1.0,
+            "co_change": 0.0,
+            "coverage_gap": -1.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 0.0
+          }
+        },
+        {
+          "fold": 4,
+          "precision_at_k": 0.3333333333333333,
+          "weights": {
+            "assertion_density": -1.0,
+            "churn": 0.0,
+            "co_change": 1.0,
+            "coverage_gap": -1.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 0.0
+          }
+        }
+      ],
+      "official_minus_best_baseline": 0.0733333333333333,
+      "official_weights_mean_precision_at_5": 0.4666666666666667
+    },
+    "official_weights": {
+      "assertion_density": -1.0,
+      "churn": 0.0,
+      "co_change": 1.0,
+      "coverage_gap": -1.0,
+      "fix_after_change_lag": 0.0,
+      "fix_after_change_lag_region": 1.0
+    },
+    "planted_0.70": {
+      "baselines": {
+        "best_baseline": "churn_only",
+        "best_baseline_precision_at_k": 0.4,
+        "mean_precision_at_k": {
+          "churn_only": 0.4,
+          "file_size_only": 0.38666666666666666,
+          "prospector": 0.58,
+          "random": 0.39333333333333337,
+          "recency_only": 0.39333333333333337
+        }
+      },
+      "clears_0.15_margin": true,
+      "fit": {
+        "in_sample_mean_precision_at_5": 0.6666666666666666,
+        "in_sample_weights": {
+          "assertion_density": 0.0,
+          "churn": -1.0,
+          "co_change": -1.0,
+          "coverage_gap": 0.0,
+          "fix_after_change_lag": 0.0,
+          "fix_after_change_lag_region": 1.0
+        },
+        "kfold_cv_mean_precision_at_5": 0.6133333333333333,
+        "kfold_select_inner_mean_precision_at_5": 0.6666666666666667,
+        "kfold_select_weights": {
+          "assertion_density": 0.0,
+          "churn": -1.0,
+          "co_change": -1.0,
+          "coverage_gap": 0.0,
+          "fix_after_change_lag": 0.0,
+          "fix_after_change_lag_region": 1.0
+        },
+        "nested_cv_equal_weights": 0.5399999999999999,
+        "nested_cv_signed_grid": 0.6333333333333334
+      },
+      "nested_cv_signed_weights_by_fold": [
+        {
+          "fold": 0,
+          "precision_at_k": 0.6333333333333334,
+          "weights": {
+            "assertion_density": 0.0,
+            "churn": -1.0,
+            "co_change": -1.0,
+            "coverage_gap": 0.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 1.0
+          }
+        },
+        {
+          "fold": 1,
+          "precision_at_k": 0.6666666666666666,
+          "weights": {
+            "assertion_density": 0.0,
+            "churn": -1.0,
+            "co_change": -1.0,
+            "coverage_gap": 0.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 1.0
+          }
+        },
+        {
+          "fold": 2,
+          "precision_at_k": 0.5333333333333333,
+          "weights": {
+            "assertion_density": 0.0,
+            "churn": 0.0,
+            "co_change": 0.0,
+            "coverage_gap": 0.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 1.0
+          }
+        },
+        {
+          "fold": 3,
+          "precision_at_k": 0.7000000000000001,
+          "weights": {
+            "assertion_density": 0.0,
+            "churn": -1.0,
+            "co_change": -1.0,
+            "coverage_gap": 0.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 1.0
+          }
+        },
+        {
+          "fold": 4,
+          "precision_at_k": 0.6333333333333333,
+          "weights": {
+            "assertion_density": 0.0,
+            "churn": -1.0,
+            "co_change": -1.0,
+            "coverage_gap": 0.0,
+            "fix_after_change_lag": 0.0,
+            "fix_after_change_lag_region": 1.0
+          }
+        }
+      ],
+      "official_minus_best_baseline": 0.17999999999999994,
+      "official_weights_mean_precision_at_5": 0.58
+    },
+    "status": "TRAINING ONLY \u2014 not the E001 result"
+  },
   "training_seeds": [
     101,
     102,
@@ -55,6 +280,7 @@
     "churn": 0.0,
     "co_change": 1.0,
     "coverage_gap": -1.0,
-    "fix_after_change_lag": 0.0
+    "fix_after_change_lag": 0.0,
+    "fix_after_change_lag_region": 1.0
   }
 }

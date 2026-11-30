@@ -54,10 +54,13 @@ REVIEWER_MINUTES_PER_FLAG = 5.0
 # Composite prospector features (E001). Baselines use churn / file_size / recency
 # separately; random is a fourth baseline. Weights are stored in the tunables file,
 # not here, and must be frozen at e001-frozen before any eval-seed scoring.
+# Official E001 composite under DR-004: published lag is retained with a
+# (possibly zero) frozen weight; region-scoped lag is the added variant.
 PROSPECTOR_FEATURE_KEYS = (
     "churn",
     "co_change",
     "fix_after_change_lag",
+    "fix_after_change_lag_region",
     "coverage_gap",
     "assertion_density",
 )

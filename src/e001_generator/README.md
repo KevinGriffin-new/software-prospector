@@ -134,3 +134,11 @@ with `footprint='delayed_verification_noline'` and `footprint_strength`
 in `[0, 1]`. Feature `fix_after_change_lag_region` is a separate
 variant, not a replacement of published `fix_after_change_lag`.
 
+Official E001 composite under DR-004 adds `fix_after_change_lag_region`
+alongside published lag. Frozen tunables live in `config/e001_tunables.json`.
+The random baseline is seeded with `core_config_hash` (footprint keys
+excluded). Freeze-time training numbers:
+`experiments/E001-freeze-tuning.md`. Official evaluation on seeds 1–10
+uses `python3 -m e001_generator.e001_eval` only after tag `e001-frozen`
+exists and the tunables file matches the tagged blob.
+

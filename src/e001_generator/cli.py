@@ -38,6 +38,7 @@ def main(argv=None) -> int:
     e.add_argument("--fixtures-dir", required=True)
     e.add_argument("--tunables", default=TUNABLES_RELPATH)
     e.add_argument("--generate", action="store_true", help="generate missing fixtures (any listed seed)")
+    e.add_argument("--config", help="optional JSON config used only when --generate creates fixtures")
 
     args = parser.parse_args(argv)
     if args.version:
@@ -103,7 +104,10 @@ def main(argv=None) -> int:
             elif args.generate:
                 # Allowed to *generate* eval seeds; evaluate_seeds will refuse
                 # to score them unless e001-frozen is present.
-                generate(seed, out_dir=dest)
+                cfg = None
+                if args.config:
+                    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+                generate(seed, config=cfg, out_dir=dest)
                 fixtures[seed] = dest
             else:
                 print(f"missing fixture for seed {seed}", file=sys.stderr)

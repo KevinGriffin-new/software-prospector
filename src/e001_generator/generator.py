@@ -597,6 +597,7 @@ def generate(seed: int, config: dict | None = None, out_dir=None) -> dict:
         "generator_version": GENERATOR_VERSION,
         "seed": seed,
         "config_hash": cfg_hash,
+        "core_config_hash": core_hash,
         "config": cfg,
         "cut_commit": cut_commit,
         "cut_policy_note": cut_policy_note,
