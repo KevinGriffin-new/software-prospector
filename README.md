@@ -33,6 +33,8 @@ E003 region-scoped lag training results (not the E001 result):
 [`experiments/E003-results.md`](experiments/E003-results.md).
 E001 freeze tuning for the region-lag composite (training only):
 [`experiments/E001-freeze-tuning.md`](experiments/E001-freeze-tuning.md).
+E001 official evaluation (seeds 1–10, after `e001-frozen`; recorded negative):
+[`experiments/E001-eval-results.md`](experiments/E001-eval-results.md).
 Tests: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
 They use training seeds 101–130 only and do not create the `e001-frozen` tag.
 

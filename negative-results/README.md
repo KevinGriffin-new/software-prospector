@@ -20,3 +20,4 @@ Add `E0NN-short-name.md` (or `DR-NNN-note.md`) with: date, experiment or decisio
 | --- | --- | --- |
 | [E001-iteration-1](E001-iteration-1.md) | Training-only: in-sample P@5 gain overfits; nested CV and generator variants do not beat the best baseline by (or usually at all near) the registered 0.15 margin. Not a freeze. | 2026-11-29 |
 | [E002-planted-footprint](E002-planted-footprint.md) | Training-only null: oracle recovers a planted lag stamp (AUROC 1.0 at strength 1), but nested-CV prospector never clears a 0.15 gap vs the best baseline. Not a freeze. | 2026-11-29 |
+| [E001-eval](E001-eval.md) | Official eval, seeds 1–10, region-lag composite (DR-004): primary unplanted 0.2.1 miss (prospector 0.380 vs recency 0.460, gap −0.080). Secondary planted 0.70 partial recovery (gap +0.100), does not decide E001. | 2026-11-29 |

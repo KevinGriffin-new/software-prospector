@@ -1,0 +1,1651 @@
+{
+  "decision_record": "decisions/DR-004-e001-freeze-region-lag.md",
+  "experiment": "E001-eval",
+  "families": {
+    "primary-default-0.2.1": {
+      "best_baseline": "recency_only",
+      "best_baseline_precision_at_k": 0.45999999999999996,
+      "bootstrap": {
+        "B": 10000,
+        "best_baseline_mean": {
+          "B": 10000,
+          "ci95": [
+            0.33999999999999997,
+            0.5599999999999999
+          ],
+          "mean": 0.45999999999999996,
+          "n": 10,
+          "sd": 0.18973665961010275
+        },
+        "prospector_mean": {
+          "B": 10000,
+          "ci95": [
+            0.28,
+            0.48
+          ],
+          "mean": 0.38,
+          "n": 10,
+          "sd": 0.1751190071541826
+        },
+        "prospector_minus_best_baseline": {
+          "B": 10000,
+          "ci95": [
+            -0.21999999999999997,
+            0.06
+          ],
+          "mean": -0.07999999999999999,
+          "n": 10,
+          "sd": 0.25298221281347033
+        },
+        "prospector_minus_random": {
+          "B": 10000,
+          "ci95": [
+            -0.1,
+            0.15999999999999998
+          ],
+          "mean": 0.019999999999999997,
+          "n": 10,
+          "sd": 0.22010098692292235
+        },
+        "prospector_minus_recency": {
+          "B": 10000,
+          "ci95": [
+            -0.24,
+            0.06
+          ],
+          "mean": -0.07999999999999999,
+          "n": 10,
+          "sd": 0.25298221281347033
+        },
+        "stream": "e001-eval-boot"
+      },
+      "clears_0.15_margin": false,
+      "config": null,
+      "family": "primary-default-0.2.1",
+      "k": 5,
+      "mean_effort_yield": {
+        "churn_only": 0.088,
+        "file_size_only": 0.076,
+        "prospector": 0.076,
+        "random": 0.072,
+        "recency_only": 0.092
+      },
+      "mean_precision_at_k": {
+        "churn_only": 0.44000000000000006,
+        "file_size_only": 0.38,
+        "prospector": 0.38,
+        "random": 0.36,
+        "recency_only": 0.45999999999999996
+      },
+      "n_seeds": 10,
+      "per_seed": [
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R3",
+            "R4",
+            "R5"
+          ],
+          "cut_commit": "1991666421d73abf07054c938edde67fd1788664",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R6",
+                "R7",
+                "R8",
+                "R3",
+                "R4"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.0,
+              "precision_at_k": 0.0,
+              "top_k": [
+                "R6",
+                "R7",
+                "R8",
+                "R0",
+                "R1"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R9",
+                "R3",
+                "R4",
+                "R5",
+                "R0"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R0",
+                "R5",
+                "R3",
+                "R1"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R6",
+                "R7",
+                "R8",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 1
+        },
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R3",
+            "R6",
+            "R9"
+          ],
+          "cut_commit": "e814f46d54dbf4beb01d8909e2505465cf685574",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R2",
+                "R3"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R0",
+                "R1",
+                "R5",
+                "R6",
+                "R8"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R2",
+                "R3",
+                "R7",
+                "R4"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R8",
+                "R9"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 2
+        },
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R6",
+            "R7",
+            "R9"
+          ],
+          "cut_commit": "fd3e76ba329b0f1a223f1a341ed00277a5f1ddf6",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.0,
+              "precision_at_k": 0.0,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R3",
+                "R6",
+                "R8",
+                "R0",
+                "R1"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R4",
+                "R6",
+                "R8",
+                "R7",
+                "R5"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.0,
+              "precision_at_k": 0.0,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 3
+        },
+        {
+          "attributed_positive_ids": [
+            "R0",
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "cut_commit": "3b778f1d74ea6084d308198f6cd47d45bf7b853d",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R1",
+                "R0",
+                "R9",
+                "R2",
+                "R3"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R6",
+                "R3",
+                "R7",
+                "R5",
+                "R8"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 4
+        },
+        {
+          "attributed_positive_ids": [
+            "R1",
+            "R3",
+            "R5",
+            "R6"
+          ],
+          "cut_commit": "6777b27ace2422a76b43d131c235f6d4bdaa3bcc",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R2",
+                "R3"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R8",
+                "R9",
+                "R0",
+                "R1",
+                "R4"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R4",
+                "R5",
+                "R8",
+                "R7",
+                "R0"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 5
+        },
+        {
+          "attributed_positive_ids": [
+            "R0",
+            "R4",
+            "R8",
+            "R9"
+          ],
+          "cut_commit": "f3674412308c6794c29712e66e7fdf91b6fb9d48",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R8",
+                "R9",
+                "R0",
+                "R1",
+                "R2"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R4",
+                "R3",
+                "R8",
+                "R9",
+                "R7"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R2"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R8",
+                "R9"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 6
+        },
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R3",
+            "R4",
+            "R7"
+          ],
+          "cut_commit": "84212d2e7139efc3e14d1be15106d6566348a3d6",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R2",
+                "R3"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R1",
+                "R0",
+                "R6",
+                "R3",
+                "R8"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R6",
+                "R7",
+                "R2",
+                "R8"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 7
+        },
+        {
+          "attributed_positive_ids": [
+            "R1",
+            "R3",
+            "R7",
+            "R8"
+          ],
+          "cut_commit": "cebf9dcfcd45e9bbc3fe0ee32365cbb092b853f4",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R0",
+                "R1"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R8",
+                "R2",
+                "R3",
+                "R4",
+                "R9"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R5",
+                "R6",
+                "R2",
+                "R7",
+                "R9"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R0",
+                "R1"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 8
+        },
+        {
+          "attributed_positive_ids": [
+            "R0",
+            "R3",
+            "R5",
+            "R8"
+          ],
+          "cut_commit": "c5394b3708a00c8f7cd6086053c7109860ac7248",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R0",
+                "R1",
+                "R2"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R5",
+                "R6"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R8",
+                "R7",
+                "R3",
+                "R6",
+                "R9"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R8",
+                "R3",
+                "R6",
+                "R1"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 9
+        },
+        {
+          "attributed_positive_ids": [
+            "R1",
+            "R2",
+            "R4",
+            "R7"
+          ],
+          "cut_commit": "a64543a62ece52fcfe4c28d0c58eb7d4ace70cf0",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R7",
+                "R1",
+                "R6",
+                "R0",
+                "R8"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R5",
+                "R9",
+                "R1",
+                "R0",
+                "R6"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 10
+        }
+      ],
+      "prospector_minus_best_baseline": -0.07999999999999996,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "secondary-planted-0.70": {
+      "best_baseline": "churn_only",
+      "best_baseline_precision_at_k": 0.45999999999999996,
+      "bootstrap": {
+        "B": 10000,
+        "best_baseline_mean": {
+          "B": 10000,
+          "ci95": [
+            0.33999999999999997,
+            0.5599999999999999
+          ],
+          "mean": 0.45999999999999996,
+          "n": 10,
+          "sd": 0.18973665961010275
+        },
+        "prospector_mean": {
+          "B": 10000,
+          "ci95": [
+            0.44000000000000006,
+            0.6599999999999999
+          ],
+          "mean": 0.5599999999999999,
+          "n": 10,
+          "sd": 0.18378731669453627
+        },
+        "prospector_minus_best_baseline": {
+          "B": 10000,
+          "ci95": [
+            -0.07999999999999999,
+            0.27999999999999997
+          ],
+          "mean": 0.1,
+          "n": 10,
+          "sd": 0.3018461712712472
+        },
+        "prospector_minus_random": {
+          "B": 10000,
+          "ci95": [
+            0.06,
+            0.33999999999999997
+          ],
+          "mean": 0.2,
+          "n": 10,
+          "sd": 0.23094010767585033
+        },
+        "prospector_minus_recency": {
+          "B": 10000,
+          "ci95": [
+            -0.07999999999999999,
+            0.27999999999999997
+          ],
+          "mean": 0.1,
+          "n": 10,
+          "sd": 0.31622776601683794
+        },
+        "stream": "e001-eval-boot"
+      },
+      "clears_0.15_margin": false,
+      "config": {
+        "footprint": "delayed_verification_noline",
+        "footprint_lag_steps": 3,
+        "footprint_strength": 0.7
+      },
+      "family": "secondary-planted-0.70",
+      "k": 5,
+      "mean_effort_yield": {
+        "churn_only": 0.092,
+        "file_size_only": 0.076,
+        "prospector": 0.11199999999999999,
+        "random": 0.072,
+        "recency_only": 0.092
+      },
+      "mean_precision_at_k": {
+        "churn_only": 0.45999999999999996,
+        "file_size_only": 0.38,
+        "prospector": 0.5599999999999999,
+        "random": 0.36,
+        "recency_only": 0.45999999999999996
+      },
+      "n_seeds": 10,
+      "per_seed": [
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R3",
+            "R4",
+            "R5"
+          ],
+          "cut_commit": "1048e076573c23ee3c09ae372c3555fafea130b3",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.0,
+              "precision_at_k": 0.0,
+              "top_k": [
+                "R6",
+                "R7",
+                "R8",
+                "R0",
+                "R1"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.16,
+              "precision_at_k": 0.8,
+              "top_k": [
+                "R3",
+                "R2",
+                "R9",
+                "R4",
+                "R5"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R0",
+                "R5",
+                "R3",
+                "R1"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R6",
+                "R7",
+                "R8",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 1
+        },
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R3",
+            "R6",
+            "R9"
+          ],
+          "cut_commit": "9eff10aad3f93f08608a41bbdb9984b2a457702f",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R2",
+                "R3"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R6",
+                "R9",
+                "R1",
+                "R5"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R2",
+                "R3",
+                "R7",
+                "R4"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R8",
+                "R9"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 2
+        },
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R6",
+            "R7",
+            "R9"
+          ],
+          "cut_commit": "aa463ecba1171e6fa6dca993a2322c8cdf36f0c0",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.0,
+              "precision_at_k": 0.0,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R9",
+                "R3",
+                "R6",
+                "R8",
+                "R7"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R4",
+                "R6",
+                "R8",
+                "R7",
+                "R5"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.0,
+              "precision_at_k": 0.0,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 3
+        },
+        {
+          "attributed_positive_ids": [
+            "R0",
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "cut_commit": "a9eda3e404c4ed240ec8648384a7157a994a3562",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.16,
+              "precision_at_k": 0.8,
+              "top_k": [
+                "R1",
+                "R0",
+                "R4",
+                "R2",
+                "R3"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R6",
+                "R3",
+                "R7",
+                "R5",
+                "R8"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 4
+        },
+        {
+          "attributed_positive_ids": [
+            "R1",
+            "R3",
+            "R5",
+            "R6"
+          ],
+          "cut_commit": "7c7929ebe9aeebb2837702a6eca1b32e200702e6",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R2",
+                "R3"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R8",
+                "R9",
+                "R1",
+                "R3",
+                "R0"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R4",
+                "R5",
+                "R8",
+                "R7",
+                "R0"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 5
+        },
+        {
+          "attributed_positive_ids": [
+            "R0",
+            "R4",
+            "R8",
+            "R9"
+          ],
+          "cut_commit": "deb239ea6dc319680a9cb449a77cc8451774bf1c",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R8",
+                "R9",
+                "R0",
+                "R1",
+                "R2"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R9",
+                "R8",
+                "R4",
+                "R3",
+                "R7"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R2"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R8",
+                "R9"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 6
+        },
+        {
+          "attributed_positive_ids": [
+            "R2",
+            "R3",
+            "R4",
+            "R7"
+          ],
+          "cut_commit": "d85df8fdbab32dbeb5726eae1c2e7c7835008eb9",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R1",
+                "R7",
+                "R0",
+                "R6",
+                "R8"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R6",
+                "R7",
+                "R2",
+                "R8"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 7
+        },
+        {
+          "attributed_positive_ids": [
+            "R1",
+            "R3",
+            "R7",
+            "R8"
+          ],
+          "cut_commit": "5a05b1fb71b0283b2bc2af1805fa773294186167",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R0",
+                "R1"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R8",
+                "R3",
+                "R2",
+                "R1",
+                "R9"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R5",
+                "R6",
+                "R2",
+                "R7",
+                "R9"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R5",
+                "R6",
+                "R7",
+                "R0",
+                "R1"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 8
+        },
+        {
+          "attributed_positive_ids": [
+            "R0",
+            "R3",
+            "R5",
+            "R8"
+          ],
+          "cut_commit": "1310195f789dced6455e15fe472a211c3aa192c5",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R0",
+                "R1",
+                "R2"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R5",
+                "R6"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R8",
+                "R3",
+                "R7",
+                "R0",
+                "R6"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R5",
+                "R8",
+                "R3",
+                "R6",
+                "R1"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 9
+        },
+        {
+          "attributed_positive_ids": [
+            "R1",
+            "R2",
+            "R4",
+            "R7"
+          ],
+          "cut_commit": "a14985f712a156f550e0beeb7ee77c88b0fc9196",
+          "generator_version": "0.2.1",
+          "k": 5,
+          "methods": {
+            "churn_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            },
+            "file_size_only": {
+              "effort_yield": 0.08,
+              "precision_at_k": 0.4,
+              "top_k": [
+                "R3",
+                "R4",
+                "R5",
+                "R0",
+                "R1"
+              ]
+            },
+            "prospector": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R7",
+                "R1",
+                "R6",
+                "R4",
+                "R0"
+              ]
+            },
+            "random": {
+              "effort_yield": 0.04,
+              "precision_at_k": 0.2,
+              "top_k": [
+                "R5",
+                "R9",
+                "R1",
+                "R0",
+                "R6"
+              ]
+            },
+            "recency_only": {
+              "effort_yield": 0.12,
+              "precision_at_k": 0.6,
+              "top_k": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "R4"
+              ]
+            }
+          },
+          "n_attributed_positives": 4,
+          "n_regions": 10,
+          "seed": 10
+        }
+      ],
+      "prospector_minus_best_baseline": 0.09999999999999998,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    }
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "status": "E001 official evaluation (DR-004)",
+  "tag": "e001-frozen",
+  "tunables": "config/e001_tunables.json",
+  "verdict": {
+    "primary": {
+      "best_baseline": "recency_only",
+      "best_baseline_precision_at_k": 0.45999999999999996,
+      "clears_0.15_margin": false,
+      "family": "primary-default-0.2.1",
+      "prospector_mean_precision_at_5": 0.38,
+      "prospector_minus_best_baseline": -0.07999999999999996,
+      "result": "negative",
+      "rule": "DR-004 primary: pass only if mean P@5 beats the best baseline by >= 0.15"
+    },
+    "secondary": {
+      "best_baseline": "churn_only",
+      "best_baseline_precision_at_k": 0.45999999999999996,
+      "clears_0.15_margin": false,
+      "family": "secondary-planted-0.70",
+      "prospector_mean_precision_at_5": 0.5599999999999999,
+      "prospector_minus_best_baseline": 0.09999999999999998,
+      "reading": "Gap > 0 but < 0.15: partial recovery of the plant on held-out seeds, short of the registered margin. Does not decide E001.",
+      "result": "partial-recovery"
+    }
+  }
+}
