@@ -10,6 +10,7 @@ Lightweight records of choices that bind the Software Prospector protocol or exp
 | [DR-002](DR-002-e001-seed-freeze.md) | E001 training / evaluation seed freeze | 2026-11-29 | Accepted |
 | [DR-003](DR-003-region-scoped-lag-variant.md) | Region-scoped lag as a separate feature variant | 2026-11-29 | Accepted |
 | [DR-004](DR-004-e001-freeze-region-lag.md) | E001 freeze for the region-scoped lag variant | 2026-11-29 | Accepted |
+| [DR-005](DR-005-real-repo-replay.md) | Real-repository historical replay after E001 | 2026-11-29 | Accepted (design and setup only; E101 is not frozen) |
 
 ## Template
 

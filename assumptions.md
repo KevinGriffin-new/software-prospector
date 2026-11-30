@@ -17,7 +17,7 @@ These are load-bearing assumptions, not background beliefs. Each should be teste
 ## Fixtures and splits
 
 7. Synthetic fixtures with injected maintenance-worthy regions and decoys are not circular: ground truth is not a restatement of the scoring features.
-8. Results on those fixtures will transfer, or at least will not systematically flatter the prospector, when the same protocol is later applied to real histories.
+8. Results on those fixtures will transfer, or at least will not systematically flatter the prospector, when the same protocol is later applied to real histories. (E001 is closed as a recorded negative on unplanted fixtures. E101 is the planned real-history challenge of this assumption; this round is design and setup only.)
 9. A time-based split with a frozen eval set is sufficient to prevent leakage, including for synthetic generators and for any later real-repo study.
 10. Decoy regions are realistic enough that baselines cannot be beaten by trivial discriminators (for example “has a test gap”).
 

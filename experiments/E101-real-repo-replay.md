@@ -1,0 +1,355 @@
+# E101: Real-repository historical replay (pre-registered design)
+
+- **Status:** Design and setup only. Not frozen. Evaluation
+  repositories must not be scored.
+- **Date:** 2026-11-29
+- **Related:** [DR-005](../decisions/DR-005-real-repo-replay.md),
+  [candidate list](E101-repo-candidates.md),
+  [machine-readable list](../data/e101-repos.json),
+  [DR-001](../decisions/DR-001-charter-and-protocol.md),
+  [DR-004](../decisions/DR-004-e001-freeze-region-lag.md)
+
+This document pre-registers the E101 design. E001 is closed as a
+recorded negative and is not reopened here. No E101 freeze tag is
+created in this round.
+
+## Question
+
+On selected public Python libraries in the non-security,
+non-safety-critical numerical and data-correctness scope, does a
+pre-registered composite of features computed only from history
+before a frozen cut T rank regions so that later *independently
+verified useful maintenance* appears in the top-k nominations
+more often, by a pre-registered margin, than the best of a
+pre-registered baseline set?
+
+## Repository set and split
+
+The inclusion criteria, the verified facts, the exclusions, and
+the assigned roles are in
+[`E101-repo-candidates.md`](E101-repo-candidates.md) and
+[`data/e101-repos.json`](../data/e101-repos.json).
+
+**Split rule (fixed before any outcome was counted):**
+
+1. Form the included set of 12 repositories listed in that file.
+2. For each repository, compute the SHA-256 hex digest of the
+   UTF-8 bytes of its canonical `owner/name` string in lowercase.
+3. Sort the twelve repositories by that digest, ascending.
+4. The first eight are **training** repositories. The last four
+   are **evaluation** repositories.
+
+The split does not use stars, size, issue volume, or any post-T
+outcome. Evaluation repositories are frozen and unscored. Their
+post-T outcomes must not be inspected for feature work, weight
+iteration, tightening of this protocol, or any decision that
+could be gamed by knowing the labels. Training-only smoke counts
+are labelled as such and do not decide the official result.
+
+## Cut T
+
+For every included repository, **T = `2024-01-01T00:00:00Z`**.
+
+The instrument may use the default-branch tree and the commit
+graph strictly before T. Post-T history is used only to identify
+and attribute verification artifacts.
+
+A single calendar cut is used so that T is not fitted to each
+repository's outcome rate or activity quantile. All twelve
+selected repositories have default-branch commits before
+2021-11-29, so the pre-T window is more than two years (in fact
+more than five years of project history). As of this design date,
+the post-T window is just under three years.
+
+Changing T requires a protocol revision before freeze, still
+without evaluation-repo outcome inspection.
+
+## Region unit
+
+At the default-branch snapshot immediately before T:
+
+- A **region** is a Python function or method span (including
+  `async def`), identified by path, qualified name, and start and
+  end line in that tree.
+- Nested functions are separate regions.
+- Classes are containers, not scored units, except when a class
+  body has no extractable methods; those rare cases are recorded
+  and excluded from the primary function-level metric.
+- Test files, documentation, examples, and generated vendored
+  corpora are not candidate regions. They may be used as feature
+  *sources* (for example test co-change).
+- For non-Python sources in the same repository (C, C++, Cython),
+  attempt a function-span parse. If that parse fails, the file is
+  a fallback file-level region and is **excluded from the primary
+  function-level metric**. A file-level appendix may be reported
+  later; it does not decide the official result unless a freeze
+  decision explicitly promotes it.
+
+Ties in any ranking are broken by `(path, qualname, start_line)`
+lexicographic order.
+
+## Features (pre-T history only)
+
+All features are computed from the pre-T commit graph and the
+tree at T. No post-T file, issue, label, or test may enter a
+feature. The starting set, carried from the E001/E003 line of
+work, is:
+
+| Feature | Direction (provisional) | Definition (pre-T) |
+| --- | --- | --- |
+| `churn` | higher → more nominated | Pre-T commits (and, as a recorded variant, added-plus-deleted lines) whose hunks intersect the region's T span. |
+| `co_change` | higher → more nominated | How often the region changes in the same pre-T commit as at least one other non-test region, summarised as a rate or count (the exact summary is fixed on training data before freeze). |
+| `fix_after_change_lag_region` | higher → more nominated | Region-scoped fix-after-change lag: time from a pre-T change in this region to a later pre-T fix whose hunks intersect the same T span (span intersection, as in DR-003 / DR-004). Published file-level lag may be computed for comparison; it is not the primary lag feature. |
+| `coverage_gap` | higher gap → more nominated | One minus a test-touch rate: the share of pre-T commits that change the region and also change a test file associated with the same module or package. |
+| `assertion_density` | higher density → less nominated | Assertion-like statements per line in pre-T co-changed test files for the region, or zero if there are none. |
+
+Weights and any scaling (for example within-repo z-scores) may be
+iterated on **training repositories only**. Evaluation
+repositories must not be used to fit weights. Until a later
+freeze decision, there is no official E101 weight vector.
+
+## Outcome: independently verified useful maintenance
+
+A post-T event counts as a **verified useful-maintenance item**
+only if it has a verification artifact, under one of these two
+paths:
+
+- **Path A.** A post-T commit (or the squash commit of a merged
+  pull request) that (i) is classified as a bug fix and (ii) adds
+  or changes a regression test (a test file in a recognised test
+  path, or a new assertion in an existing test).
+- **Path B.** A post-T commit linked to a closed GitHub issue
+  that carries a bug-like label (`bug`, or a clearly equivalent
+  project label such as `defect` or `type: bug`), and that commit
+  (or its pull request) adds or changes a test as in Path A.
+
+"Classified as a bug fix" for Path A means the commit or pull
+request message matches a fix-like pattern (`fix`, `bug`,
+`regression`, `closes #N` / `fixes #N` and similar) and is not
+excluded below. Message matching is a noisy proxy; Path B and the
+independent-verification sample exist to discipline it.
+
+Several items may attach to one region. A region is **positive**
+for precision@k if at least one item is attributed to it.
+
+### Exclusion list
+
+The following are **not** verified useful-maintenance items, even
+if they change a test:
+
+- Security-labelled issues or commits (labels or text that mark a
+  CVE, advisory, or security fix). These are out of charter scope.
+- Dependency bumps and lockfile-only or vendored-pin updates,
+  including bot-driven version bumps.
+- Formatting, lint, or refactor-only changes with no behavioural
+  test intent (for example a commit that only applies black/ruff
+  or renames a symbol).
+- Documentation-only, typo-in-comment, or changelog-only commits.
+- Bot commits (Dependabot, Renovate, pre-commit-ci, github-actions
+  bot, allcontributors, and clearly equivalent automation).
+- Feature work, performance work, or pure test-infrastructure
+  changes that are not tied to a bug fix under Path A or Path B.
+
+Ambiguous cases are recorded and default to **exclusion** for the
+official label set, unless the independent verifier later agrees
+they meet the definition.
+
+## Attribution of post-T fixes to pre-T regions
+
+Each verified item is attributed to one or more pre-T regions by
+**span intersection**:
+
+1. Take the post-T fix hunks that change non-test source.
+2. Map those lines backward to the tree at T, using `git blame`
+   / copy-detection (an SZZ-style step) for deleted or replaced
+   lines, and path-plus-line mapping for lines that still exist.
+3. A pre-T region is attributed the item if the mapped lines
+   intersect that region's span at T.
+
+Known failure modes, which must be reported rather than wished
+away:
+
+- **SZZ / blame error:** the last change to a deleted line may be
+  a refactor, a format pass, or a later edit, not the introducing
+  change.
+- **Squash merges:** GitHub squash commits tangle unrelated diffs
+  and drop intermediate history, causing over-attribution.
+- **Renames and moves:** a function moved or renamed after T may
+  be missed or attributed to a neighbour.
+- **Tangled commits:** one "fix" commit touches many regions;
+  span intersection will credit all of them.
+- **Implicit fixes:** a behaviour changes without an explicit
+  bug-fix message or issue, so the item is never labelled.
+- **Rewritten history:** force-pushes, imported histories, and
+  filter-repo copies break blame.
+- **C-extension gaps:** unparsed native functions are absent from
+  the primary metric (see region unit).
+
+These failure modes are a reason for the independent-verification
+sample and for caution in claims. They are not a reason to treat
+a score as ground truth.
+
+## Baselines
+
+All baselines use only pre-T information and the same region set,
+k, and tie-break as the prospector:
+
+1. **Random.** A seeded permutation of regions. The seed is
+   derived from a pre-registered string that does not include
+   post-T information or evaluation outcomes (the exact seed
+   formula is fixed at freeze, on the pattern of E001's random
+   baseline, without leaking evaluation-repo names into a
+   shared config hash in a way that couples runs).
+2. **Churn-only.** Rank by `churn`, descending.
+3. **File-size-only.** Rank by the line count of the containing
+   source file at T, descending (regions in the same file share
+   this score and then tie-break).
+4. **Recency-only.** Rank by the author timestamp of the most
+   recent pre-T commit that intersects the region, most recent
+   first.
+5. **Last-modified-by-bugfix.** Rank by the author timestamp of
+   the most recent pre-T commit that intersects the region *and*
+   would itself meet Path A or Path B if the cut were ignored and
+   the same operational definition were applied entirely within
+   pre-T history. Regions with no such pre-T fix fall last, then
+   tie-break.
+
+No baseline may be added after evaluation scoring.
+
+## Metrics, margin, and decision rule
+
+Let R be the evaluation repositories that meet the minimum
+outcome floor below. Macro-averages give each such repository
+equal weight.
+
+- **k = 20.** The top 20 nominated regions per repository
+  (or all regions if a repository has fewer than 20 candidate
+  regions, which is not expected).
+- **Primary metric:** mean precision@20 over R. Precision@20 is
+  the fraction of the top-20 regions that are attributed at least
+  one verified useful-maintenance item.
+- **Effort-normalised co-metric:** V(20) / 20, where V(20) is the
+  number of verified items attributed to those top-20 regions
+  (an item counts once per region it is attributed to). This can
+  exceed 1 when a region has several items. It is always reported.
+  It does not decide the official pass/fail unless a freeze
+  decision explicitly promotes it.
+- **Margin:** 0.10 on the primary metric.
+- **Decision rule:** the official result is a **pass** only if
+
+  `(mean P@20 of the frozen prospector) − (mean P@20 of the best
+  pre-registered baseline) ≥ 0.10`.
+
+  Otherwise it is a **fail** (a recorded negative). If fewer than
+  three evaluation repositories meet the outcome floor, the
+  official result is **inconclusive**, not a pass; per-repository
+  figures are still published.
+
+The margin is 0.10, not E001's 0.15, because this is a new
+pre-registration on noisier real labels, not a change to E001.
+**This pair (k = 20, margin = 0.10) is an open choice until an
+E101 freeze.** It must not be changed after any evaluation
+repository is scored.
+
+## Uncertainty
+
+Report 95% percentile confidence intervals from 10,000
+repository-level bootstrap resamples of R, including a paired
+interval on the difference versus each baseline. With only four
+evaluation repositories these intervals will be wide. They are
+reported honestly; they do not replace the margin rule above, and
+they do not authorise a post-hoc "the CI includes the margin"
+pass.
+
+## Minimum verified outcomes
+
+Each evaluation repository must have at least **15** verified
+useful-maintenance items under the operational definition,
+attributed to at least one pre-T region, before it enters the
+official mean. Repositories below the floor are still reported
+individually and are excluded from the official mean. The floor
+must not be used to swap repositories after outcomes are seen;
+the hash split stands.
+
+## Independent-verification plan
+
+After attribution is frozen and **before or alongside** official
+scoring, but without showing any prospector or baseline scores to
+the verifier:
+
+- A person, or a separate agent that has not seen the scores,
+  re-judges a sample of attributed (repository, commit, region)
+  triples: "does this meet the operational definition?"
+  (yes / no / unsure).
+- The sample is drawn stratified by evaluation repository, using
+  a pre-registered seed, of size **min(30, 25% of all attributed
+  evaluation items)**, with a floor of 15 if at least 15 items
+  exist.
+- Agreement threshold: Cohen's κ ≥ 0.70, *or* simple yes/no
+  agreement ≥ 90% after treating "unsure" as a disagreement with
+  a "yes" official label (and as agreement with a "no," because
+  official labels already default ambiguous cases to exclusion).
+- Disagreements are tabulated. If the threshold is missed, official
+  labels may be revised only under a new decision record. Already
+  published official scores would be invalid and must not be
+  quietly patched.
+
+A training-only rehearsal of this review may be run before freeze.
+
+## What is out of scope
+
+- Security and safety-critical code, and any claim that would
+  need a security or safety review.
+- Reopening E001, moving `e001-frozen`, or rescoring seeds 1–10.
+- Scoring evaluation repositories in this design-and-setup round.
+- Creating an E101 freeze tag in this round.
+- Copyleft or non-permissive repositories, private repositories,
+  and repositories included only because they are famous.
+- Using a large language model as an official scorer unless a
+  later decision pre-registers that instrument and its leakage
+  controls.
+- Agent-driven automatic repair as an official outcome.
+
+## Threats to validity
+
+- **Label noise.** Commit messages and issue labels are
+  inconsistent; Path A will both over-count and under-count.
+- **SZZ and span-intersection error.** See attribution failure
+  modes. Over-attribution inflates baseline and prospector alike,
+  but not necessarily equally.
+- **GitHub squash merges and rewritten history.** Especially in
+  repositories that squash by default.
+- **Popularity and selection bias.** The set is English-language,
+  GitHub-hosted, permissively licensed, mid-size, and already
+  test-and-issue rich. Results will not represent sparse or
+  private projects.
+- **Contamination.** These repositories are public and may have
+  appeared in training data for models used to write code or to
+  discuss fixes. This design does not use an LLM as the official
+  scorer; contamination remains a threat if one is added later,
+  and a softer threat for human or agent review that recalls
+  well-known bugs.
+- **C-extension and generated-code gaps.** Function-level
+  coverage of native modules will be incomplete.
+- **Time-varying process.** A 2024-01-01 cut may straddle a
+  project's tooling or squash-merge policy change.
+- **Low statistical power.** Four evaluation repositories and a
+  floor of 15 items may produce an inconclusive official result.
+- **Outcome rarity.** If verified artifacts are scarce, precision@20
+  will be low for every method and the margin will be hard to meet
+  honestly.
+
+## This round (design and setup only)
+
+Delivered with this design:
+
+- This protocol, and [DR-005](../decisions/DR-005-real-repo-replay.md).
+- The verified candidate list, split, and exclusions.
+- A feasibility smoke test that counts post-T verified-candidate
+  items on one or two **training** repositories only, and
+  extracts a small sample of pre-T features there. No model is
+  scored. Evaluation repositories are not cloned for outcomes
+  and are not scored.
+
+A later freeze decision is required before any official E101
+result.
