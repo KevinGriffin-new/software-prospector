@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-29
 - **Timezone:** America/Vancouver (UTC-7)
-- **Status:** Accepted (still design only; E101 is not frozen and has not been scored)
+- **Status:** Accepted (still design only; E101 is not frozen and has not been scored). Amended in part by [DR-009](DR-009-e101-existed-at-t-and-tightening.md) (rule 3, A1–A4, B1 scope, fallback, fix message, security); the body below is not rewritten.
 - **Related:** [DR-005](DR-005-real-repo-replay.md), [DR-006](DR-006-e101-pre-census-defaults.md), [DR-007](DR-007-e101-floor-fallback-cap.md), [E101](../experiments/E101-real-repo-replay.md), [amended training census](../experiments/E101-training-census-amended.md)
 - **Amends:** the E101 Path A outcome definition and attribution rules. This record does **not** change cut T, k = 20, the 0.10 margin, the hash-based training/evaluation split, the floor of 10, or the per-commit cap value of 8 from DR-007. The cap is retained as a backstop; under rule F below it does not bind because at most one region is credited.
 - **Prior wording:** The original Proposed draft is retained below, marked, and is no longer in force. Training-only projections in that draft were estimates made before this adoption and before the official DR-008 rerun; they are not official counts.

@@ -13,7 +13,8 @@ Lightweight records of choices that bind the Software Prospector protocol or exp
 | [DR-005](DR-005-real-repo-replay.md) | Real-repository historical replay after E001 | 2026-11-29 | Accepted (design and setup only; amended by DR-006; E101 is not frozen) |
 | [DR-006](DR-006-e101-pre-census-defaults.md) | E101 pre-census defaults (amendment to DR-005) | 2026-11-29 | Accepted (amended in part by DR-007; still not frozen) |
 | [DR-007](DR-007-e101-floor-fallback-cap.md) | E101 floor, refactor-fallback attribution, and per-commit cap | 2026-11-29 | Accepted (amended in part by DR-008; still not frozen) |
-| [DR-008](DR-008-proposed-verification-tightening.md) | E101 verification tightening | 2026-11-29 | Accepted (still not frozen; no evaluation scoring) |
+| [DR-008](DR-008-proposed-verification-tightening.md) | E101 verification tightening | 2026-11-29 | Accepted (amended in part by DR-009; still not frozen) |
+| [DR-009](DR-009-e101-existed-at-t-and-tightening.md) | E101 existed-at-T blame rule and further Path A tightening | 2026-11-30 | Accepted (still not frozen; no evaluation scoring) |
 
 ## Template
 

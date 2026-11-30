@@ -7,6 +7,9 @@
 - **Related:** [DR-005](../decisions/DR-005-real-repo-replay.md),
   [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),
   [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md),
+  [DR-008](../decisions/DR-008-proposed-verification-tightening.md),
+  [DR-009](../decisions/DR-009-e101-existed-at-t-and-tightening.md),
+  [consolidated Path A rules](E101-path-a-rules.md),
   [candidate list](E101-repo-candidates.md),
   [machine-readable list](../data/e101-repos.json),
   [DR-001](../decisions/DR-001-charter-and-protocol.md),
@@ -89,6 +92,38 @@ marked.
 This amendment does not freeze E101 and does not authorise
 evaluation-repository clones, outcome counts, or prospector
 scores.
+
+## Amendment of 2026-11-30 (DR-009)
+
+Kevin approved the tighter existed-at-T rule on 2026-11-30.
+[DR-009](../decisions/DR-009-e101-existed-at-t-and-tightening.md)
+is recorded before the DR-009 training rerun. The consolidated,
+reviewer-facing rule text is
+[E101-path-a-rules.md](E101-path-a-rules.md); verification
+reviewers read that file only. Cut T, k = 20, margin 0.10, the
+hash split, the floor of 10, and the cap value of 8 are
+unchanged. Evaluation repositories remain untouched.
+
+1. **Existed at T by blame.** The primary region is credited
+   only if the identically named function in the parent tree
+   contains a deleted or modified line whose plain `git blame`
+   names a commit authored before T and reachable from the T
+   snapshot. Pure-insertion fixes are not credited (known bias).
+   No fall-through to secondary regions.
+2. **Fallback** only on an identical fully qualified name; the
+   unique-leaf form is withdrawn.
+3. **Typing-only per function:** the primary function's own
+   change must not be typing- or docstring-only.
+4. **Rename-aware tests:** renamed or moved tests and cases do
+   not count as new (net new test functions; pooled assertions).
+5. **Fix message anchored** to the effective subject, or a
+   closing keyword with `#N`.
+6. **Security exclusion broadened** (security, vulnerability,
+   CVE, GHSA, advisory, exploit, sandbox, sanitize, injection,
+   arbitrary code / code execution, malicious), including linked
+   issue and PR titles and labels for post-T candidates.
+7. **Scope:** API / compatibility fixes stay in Path A and are
+   reported as a sub-category, not excluded.
 
 ## Amendment of 2026-11-29 (DR-008)
 
