@@ -1,8 +1,8 @@
 # DR-005: Real-repository historical replay after E001
 
 - **Date:** 2026-11-29
-- **Status:** Accepted (design and setup only; E101 is not frozen and has not been scored)
-- **Related:** [CHARTER.md](../CHARTER.md), [DR-001](DR-001-charter-and-protocol.md), [DR-004](DR-004-e001-freeze-region-lag.md), [E001 eval](../experiments/E001-eval-results.md), [E101](../experiments/E101-real-repo-replay.md), [candidates](../experiments/E101-repo-candidates.md)
+- **Status:** Accepted (design and setup only; E101 is not frozen and has not been scored). Amended by [DR-006](DR-006-e101-pre-census-defaults.md); the body below is the original 2026-11-29 text and is not silently rewritten.
+- **Related:** [CHARTER.md](../CHARTER.md), [DR-001](DR-001-charter-and-protocol.md), [DR-004](DR-004-e001-freeze-region-lag.md), [E001 eval](../experiments/E001-eval-results.md), [E101](../experiments/E101-real-repo-replay.md), [candidates](../experiments/E101-repo-candidates.md, [DR-006](DR-006-e101-pre-census-defaults.md)
 
 ## Context
 

@@ -1,9 +1,11 @@
 # E101: Real-repository historical replay (pre-registered design)
 
 - **Status:** Design and setup only. Not frozen. Evaluation
-  repositories must not be scored.
-- **Date:** 2026-11-29
+  repositories must not be scored. Amended by [DR-006](../decisions/DR-006-e101-pre-census-defaults.md);
+  original wording below is kept, with dated marks for what changed.
+- **Date:** 2026-11-29 (amended 2026-11-29, DR-006)
 - **Related:** [DR-005](../decisions/DR-005-real-repo-replay.md),
+  [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),
   [candidate list](E101-repo-candidates.md),
   [machine-readable list](../data/e101-repos.json),
   [DR-001](../decisions/DR-001-charter-and-protocol.md),
@@ -12,6 +14,39 @@
 This document pre-registers the E101 design. E001 is closed as a
 recorded negative and is not reopened here. No E101 freeze tag is
 created in this round.
+
+## Amendment of 2026-11-29 (DR-006)
+
+Kevin confirmed six defaults before the training census. The
+original pre-registration text is retained in the sections that
+follow; this box states what changed and why. Full wording is in
+[DR-006](../decisions/DR-006-e101-pre-census-defaults.md).
+
+1. **Outcome.** Path B's requirement that a linked closed issue
+   carry a bug-like label is withdrawn. The official candidate
+   definition is Path A: a post-T fix commit that adds or changes
+   a regression test (after the existing exclusion list). Linked
+   issues may be recorded as metadata; they are not required, and
+   a missing bug label does not disqualify a Path A item. Reason:
+   the training-only smoke found Path B empty because many
+   closed, bug-titled issues were unlabelled, while Path A still
+   produced candidates.
+2. **Metric.** k = 20 and margin = 0.10 are confirmed and are no
+   longer an open choice (they may still be changed only by a new
+   decision record before freeze).
+3. **Split.** `Unidata/cftime` and the hash-based training /
+   evaluation split stay unchanged. Repositories will not be
+   swapped after outcomes are seen.
+4. **Cut T** remains `2024-01-01T00:00:00Z`.
+5. **Regions.** C-extension fallback (file-level) regions stay
+   excluded from the primary function-level metric.
+6. **Independent review.** A separate agent — not the
+   implementing or scoring agent — re-verifies about 20 attributed
+   fixes without seeing scores, after a rehearsal on training
+   repositories first.
+
+This amendment does not freeze E101 and does not authorise
+evaluation-repository clones, outcome counts, or scores.
 
 ## Question
 
@@ -85,6 +120,9 @@ At the default-branch snapshot immediately before T:
   later; it does not decide the official result unless a freeze
   decision explicitly promotes it.
 
+  **Amendment (DR-006):** This exclusion is confirmed. C-extension
+  fallback regions are not promoted into the official P@20.
+
 Ties in any ranking are broken by `(path, qualname, start_line)`
 lexicographic order.
 
@@ -118,16 +156,25 @@ paths:
   pull request) that (i) is classified as a bug fix and (ii) adds
   or changes a regression test (a test file in a recognised test
   path, or a new assertion in an existing test).
-- **Path B.** A post-T commit linked to a closed GitHub issue
+- **Path B (original text, withdrawn as an official path by
+  DR-006).** A post-T commit linked to a closed GitHub issue
   that carries a bug-like label (`bug`, or a clearly equivalent
   project label such as `defect` or `type: bug`), and that commit
   (or its pull request) adds or changes a test as in Path A.
 
+**Amendment (DR-006):** Path B's bug-label requirement is
+dropped. Official candidates are Path A only. A linked closed
+issue may be recorded for the verification sample; it is not
+required, and lack of a bug-like label does not disqualify a
+Path A item.
+
 "Classified as a bug fix" for Path A means the commit or pull
 request message matches a fix-like pattern (`fix`, `bug`,
 `regression`, `closes #N` / `fixes #N` and similar) and is not
-excluded below. Message matching is a noisy proxy; Path B and the
-independent-verification sample exist to discipline it.
+excluded below. Message matching is a noisy proxy; the
+independent-verification sample exists to discipline it.
+(Original sentence also credited Path B for that discipline;
+that part is withdrawn by DR-006.)
 
 Several items may attach to one region. A region is **positive**
 for precision@k if at least one item is attributed to it.
@@ -148,7 +195,7 @@ if they change a test:
 - Bot commits (Dependabot, Renovate, pre-commit-ci, github-actions
   bot, allcontributors, and clearly equivalent automation).
 - Feature work, performance work, or pure test-infrastructure
-  changes that are not tied to a bug fix under Path A or Path B.
+  changes that are not tied to a bug fix under Path A (original text said "Path A or Path B"; Path B was withdrawn as an official path by DR-006).
 
 Ambiguous cases are recorded and default to **exclusion** for the
 official label set, unless the independent verifier later agrees
@@ -209,10 +256,11 @@ k, and tie-break as the prospector:
    first.
 5. **Last-modified-by-bugfix.** Rank by the author timestamp of
    the most recent pre-T commit that intersects the region *and*
-   would itself meet Path A or Path B if the cut were ignored and
-   the same operational definition were applied entirely within
-   pre-T history. Regions with no such pre-T fix fall last, then
-   tie-break.
+   would itself meet Path A (original text said "Path A or Path
+   B"; Path B was withdrawn by DR-006) if the cut were ignored
+   and the same operational definition were applied entirely
+   within pre-T history. Regions with no such pre-T fix fall
+   last, then tie-break.
 
 No baseline may be added after evaluation scoring.
 
@@ -247,9 +295,12 @@ equal weight.
 
 The margin is 0.10, not E001's 0.15, because this is a new
 pre-registration on noisier real labels, not a change to E001.
-**This pair (k = 20, margin = 0.10) is an open choice until an
-E101 freeze.** It must not be changed after any evaluation
-repository is scored.
+**Amendment (DR-006):** This pair (k = 20, margin = 0.10) is
+confirmed and is no longer an open choice. It must still not be
+changed after any evaluation repository is scored, and any
+pre-freeze change still needs a new decision record. (Original
+sentence: "This pair (k = 20, margin = 0.10) is an open choice
+until an E101 freeze.")
 
 ## Uncertainty
 
@@ -285,6 +336,12 @@ the verifier:
   a pre-registered seed, of size **min(30, 25% of all attributed
   evaluation items)**, with a floor of 15 if at least 15 items
   exist.
+
+  **Amendment (DR-006):** The official reviewer is a *separate
+  agent* (not the implementing or scoring agent), looking at
+  about 20 attributed fixes, without scores. A rehearsal is run
+  first on training repositories. The size formula above is the
+  original text; the planning target is now about 20 items.
 - Agreement threshold: Cohen's κ ≥ 0.70, *or* simple yes/no
   agreement ≥ 90% after treating "unsure" as a disagreement with
   a "yes" official label (and as agreement with a "no," because
@@ -294,7 +351,10 @@ the verifier:
   published official scores would be invalid and must not be
   quietly patched.
 
-A training-only rehearsal of this review may be run before freeze.
+**Amendment (DR-006):** A training-only rehearsal of this review
+*is* required before freeze (original text: "may be run"). The
+implementing agent prepares a blinded sample sheet and does not
+carry out or dispatch the review.
 
 ## What is out of scope
 

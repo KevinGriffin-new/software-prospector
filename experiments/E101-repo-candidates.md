@@ -19,6 +19,11 @@ post-T verified-outcome counts were taken. Evaluation
 repositories must not be scored, and their outcomes must not be
 inspected, in this design-and-setup round.
 
+**Amendment (DR-006, 2026-11-29):** Kevin confirmed that
+`Unidata/cftime` and this hash-based split stay unchanged.
+Repositories will not be swapped after outcomes are seen. This
+note does not rewrite the tables below.
+
 ## Inclusion criteria
 
 A repository is eligible for the official twelve if all of the
