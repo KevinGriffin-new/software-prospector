@@ -1,0 +1,262 @@
+{
+  "note": "DR-009 linked issue/PR titles and labels for post-T training candidates (read-only GitHub REST via gh api). Bodies are not stored or scanned. retrieved_at is UTC.",
+  "items": {
+    "asdf-format/asdf#1882": {
+      "title": "`info` `search` and `schema_info` do not use the `AsdfFile.extension_manager`",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:13:05Z"
+    },
+    "asdf-format/asdf#2162": {
+      "title": "Scipy array API compatibility fix",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:12:59Z"
+    },
+    "pydata/bottleneck#488": {
+      "title": "Fix move_mean to handle window=1 without floating-point errors",
+      "labels": [
+        "bug"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:12:49Z"
+    },
+    "pydata/bottleneck#513": {
+      "title": "BUG: fix replace on non-contiguous array views",
+      "labels": [
+        "bug"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:12:48Z"
+    },
+    "pydata/numexpr#479": {
+      "title": "Tests fail on 12-thread Ryzen 5",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:12:54Z"
+    },
+    "pyparsing/pyparsing#332": {
+      "title": "`expr[..., upper_bound]` syntax can raise Recursion error if upper_bound is too large",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:23Z"
+    },
+    "pyparsing/pyparsing#401": {
+      "title": "Inconsistent ParseResults from parse actions that return other types",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:19Z"
+    },
+    "pyparsing/pyparsing#492": {
+      "title": "`QuotedString`, `multiline=True` and a newline in the quote sequence",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:30Z"
+    },
+    "pyparsing/pyparsing#548": {
+      "title": "Since 3.1.2, the pre-PEP-8 compat wrapper passes on wrong args",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:15:00Z"
+    },
+    "pyparsing/pyparsing#560": {
+      "title": "match_previous_expr does not handle nested expressions",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:20Z"
+    },
+    "pyparsing/pyparsing#600": {
+      "title": "3.2.2 breaks our CI",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:44Z"
+    },
+    "pyparsing/pyparsing#612": {
+      "title": "ParseElement.copy() result refers to previous instance",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:43Z"
+    },
+    "pyparsing/pyparsing#618": {
+      "title": "Parsing error for Words with `setResultsName` (regression in 3.2.4)",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:40Z"
+    },
+    "pyparsing/pyparsing#621": {
+      "title": "Some matches include erroneous leading whitespace",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:36Z"
+    },
+    "pyparsing/pyparsing#635": {
+      "title": "Fix as_dict() returning [] instead of {} for empty Dict results",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:14:27Z"
+    },
+    "pyparsing/pyparsing#652": {
+      "title": "Fix RecursionError for bounded repetition with large upper bound (issue #332)",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:14:24Z"
+    },
+    "pyparsing/pyparsing#653": {
+      "title": "Fix match_previous_expr to match nested and repeated expressions (issue #560)",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:14:21Z"
+    },
+    "pyparsing/pyparsing#679": {
+      "title": "QuotedString: octal, \\x and \\u escape translation broken by f-string braces in unquote_scan_re",
+      "labels": [],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:14:13Z"
+    },
+    "pyparsing/pyparsing#684": {
+      "title": "fix: QuotedString octal, \\x and \\u escape translation broken by f-string bug (#679)",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:14:13Z"
+    },
+    "pyparsing/pyparsing#696": {
+      "title": "Fix QuotedString octal, hex, and \\u escape translation",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:14:16Z"
+    },
+    "pyproj4/pyproj#1403": {
+      "title": "test_datum__from_epsg fails with PROJ 9.4.1",
+      "labels": [
+        "test"
+      ],
+      "is_pull_request": false,
+      "retrieved_at": "2026-11-30T16:19:48Z"
+    },
+    "pyproj4/pyproj#1407": {
+      "title": "Test datum ensemble allowing new members",
+      "labels": [
+        "test"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:19:49Z"
+    },
+    "pyproj4/pyproj#1556": {
+      "title": "fix TransformerGroup crash when proj_normalize_for_visualization() returns NULL",
+      "labels": [
+        "bug"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:19:47Z"
+    },
+    "pyproj4/pyproj#1557": {
+      "title": "Fix tests for PROJ 9.7.0 and newer ",
+      "labels": [
+        "test"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:19:46Z"
+    },
+    "pyproj4/pyproj#1560": {
+      "title": "TST: Fix tests for RGF93 v1 -> ETRS89-FRA [RGF93 v1]",
+      "labels": [
+        "proj",
+        "test"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:19:46Z"
+    },
+    "pyproj4/pyproj#1625": {
+      "title": "BUG: Fix CRS.to_2d() on CustomConstructorCRS subclasses",
+      "labels": [
+        "bug"
+      ],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:19:44Z"
+    },
+    "shapely/shapely#2012": {
+      "title": "FIX: to_wkt with empty Z geometry arrays",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:30Z"
+    },
+    "shapely/shapely#2034": {
+      "title": "BUG: fix to_ragged_array for Points with missing values",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:29Z"
+    },
+    "shapely/shapely#2074": {
+      "title": "BUG: fix Point x/y/z/m attributes to return Python floats",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:28Z"
+    },
+    "shapely/shapely#2093": {
+      "title": "BUG: fix base geometry \"project\" to return Python float",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:28Z"
+    },
+    "shapely/shapely#2094": {
+      "title": "ENH: add option `on invalid=\"fix\"` to `from wkb` and `from wkt`",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:27Z"
+    },
+    "shapely/shapely#2118": {
+      "title": "BUG: fix to_geojson with empty point",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:26Z"
+    },
+    "shapely/shapely#2120": {
+      "title": "FIX: mapping of empty point",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:25Z"
+    },
+    "shapely/shapely#2152": {
+      "title": "TST: add some extra test cases for from_wkt with on_invalid=fix",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:24Z"
+    },
+    "shapely/shapely#2160": {
+      "title": "FIX: prevent crash on read nonlinear types from WKB/WKT",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:25Z"
+    },
+    "shapely/shapely#2226": {
+      "title": "BUG: fix GeometryCollection construction from numpy array of geoms",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:23Z"
+    },
+    "shapely/shapely#2238": {
+      "title": "FIX: allow .coords to include M coordinates if present",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:22Z"
+    },
+    "shapely/shapely#2480": {
+      "title": "BUG: forward **kwargs in line_interpolate_point and line_locate_point",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:20Z"
+    },
+    "shapely/shapely#2483": {
+      "title": "BUG: fix crash in coverage_invalid_edges on invalid (non-geometry) input",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:21Z"
+    },
+    "shapely/shapely#2523": {
+      "title": "BUG: fix empty / non-array cases for transform",
+      "labels": [],
+      "is_pull_request": true,
+      "retrieved_at": "2026-11-30T16:18:18Z"
+    }
+  }
+}

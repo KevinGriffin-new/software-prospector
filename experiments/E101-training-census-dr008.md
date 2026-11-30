@@ -14,6 +14,7 @@
 - **Machine-readable counts:** [`data/e101-training-census-dr008.json`](../data/e101-training-census-dr008.json)
 - **Prior official training rerun (DR-007 only):** [E101-training-census-amended.md](E101-training-census-amended.md)
 - **Script:** [`scripts/e101_training_census.py`](../scripts/e101_training_census.py)
+- **Superseded as the official training rerun by:** [E101-training-census-dr009.md](E101-training-census-dr009.md) (DR-009, 2026-11-30); this file is kept unchanged otherwise.
 - **Verification rehearsal sheet:** [`e101-verification-sample-training-2.md`](e101-verification-sample-training-2.md)
   (fresh sample; the first sheet was not edited and was not
   reused). This agent did not review the sample and did not

@@ -13,7 +13,14 @@ Usage:
     --cut-t 2024-01-01T00:00:00Z \\
     --json-out PATH \\
     [--sample-out PATH] \\
-    [--sample-size 20]
+    [--sample-size 20] \\
+    [--linked-issue-cache data/e101-linked-issues-training-dr009.json] \\
+    [--no-fetch-linked-issues]
+
+Rules: DR-007 + DR-008 + DR-009 (see experiments/E101-path-a-rules.md).
+Linked issue/PR lookups are read-only `gh api` calls against training
+repositories only, cached on disk; --no-fetch-linked-issues replays the
+cache offline.
 """
 
 from __future__ import annotations
@@ -60,6 +67,8 @@ TRAINING_REPOS = [
 CLONE_DIR_NAME = {repo: repo.split("/", 1)[1] for repo in TRAINING_REPOS}
 
 REGION_CAP = 8
+# DR-009: fallback only on identical fully qualified name.
+ALLOW_UNIQUE_LEAF_FALLBACK = False
 ATTRIBUTED_FLOOR = 10
 FALLBACK_PRECISION_SEED = "e101-fallback-precision-training|2024-01-01T00:00:00Z"
 
@@ -266,7 +275,8 @@ def issue_numbers(message: str) -> list[int]:
 
 
 def exclusion_reason(message: str, paths: list[str]) -> str | None:
-    if SECURITY.search(message):
+    # DR-009 section 6: broadened security pattern (replaces SECURITY).
+    if SECURITY_DR009.search(message):
         return "security"
     if REDOS.search(message):
         return "redos-or-catastrophic-backtracking"
@@ -783,6 +793,399 @@ def apply_primary_region(regions: list[dict]) -> tuple[list[dict], list[dict]]:
         r["not_primary"] = True
     return kept, discarded
 
+
+# ---------------------------------------------------------------------------
+# DR-009 (accepted 2026-11-30): anchored fix message, broadened security,
+# rename-aware A1-A4, identical-qualname fallback, blame-at-cut and
+# per-function typing check on the primary region.
+# ---------------------------------------------------------------------------
+
+MERGE_SUBJECT = re.compile(r"^\s*Merge (pull request #\d+\b|branch\b)", re.IGNORECASE)
+FIX_SUBJECT = re.compile(
+    r"\b(fix|fixes|fixed|fixing|bugfix|bug-fix|hotfix)\b"
+    r"|\bregression\b(?!\s+(?:tests?|testing)\b)",
+    re.IGNORECASE,
+)
+CLOSING_REF = re.compile(
+    r"\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved):?\s+#\d+\b",
+    re.IGNORECASE,
+)
+SECURITY_DR009 = re.compile(
+    r"\b(security|vulnerabilit(?:y|ies)|vulnerable|cve(?:-\d{4}-\d+)?|ghsa(?:-[\w-]+)?|"
+    r"advisory|exploit\w*|sandbox\w*|saniti[sz]\w*|injection|arbitrary code|"
+    r"code execution|malicious)\b",
+    re.IGNORECASE,
+)
+API_COMPAT = re.compile(
+    r"\b(compat\w*|deprecat\w*|api|apis|interop\w*|pep\s?8|synonyms?|alias(?:es)?|"
+    r"signatures?|keyword arguments?|kwargs?|numpy\s?2(?:\.\d+)?|python\s?3\.\d+|"
+    r"backwards?)\b",
+    re.IGNORECASE,
+)
+SAMPLE_SEED_3 = "e101-verification-rehearsal-3|2024-01-01T00:00:00Z"
+# Full SHAs from experiments/e101-verification-sample-training-2.md (rehearsal 2).
+EXCLUDE_SAMPLE2_SHAS = frozenset({
+    "30d641daa25dbe00a5d069359c18baf12193d2ef",
+    "bd2c611aa861032f09f19b20fac8e49df0de2f8f",
+    "d23ff760f8448b51579016d96f39590018445724",
+    "0577f26eb59eccabf9a43f1aaf2c693048943532",
+    "cd15b715182d2f8eb31ea1d511c3f755209ef35f",
+    "2682b22f3f2680e53e74d78f349d92c4afb1f721",
+    "a6ae98ba59b993d0b6d0475e7cb3b0a33c853f22",
+    "4076a18192f107407272002c78804cf1fb0eca4f",
+    "16f348651c167f7d557230ecbdf5a678c62e72aa",
+    "3c1df70c1caea63f32a4ab3ebe448c8b710b198f",
+    "2daf3a469a9e903cc96b9f5a7a2b8afa670a6e06",
+    "65d503517d146f83ce3f2ef804ee9448e6a16957",
+    "f39d8b395ae56ee519e88382b23275fa72b14ae4",
+    "0a2d906a3e6b9a30b6a0701588caec3937ff271f",
+    "1b15cc7dd0fc0ac78db393f027b83825c62dc2da",
+    "c847bb7a1312d72044dd7a4fd2af606b363547c8",
+    "0d3c2d7a28f1314a4d631eaf828119ae68f05524",
+    "36533ce58c563a309dba666ba1d6b6b4992a5129",
+    "6f1362220007b9d868638630043636e0f3285a3f",
+    "4ef2de36fd944690f339520a0c6a20769fa35f3c",
+})
+EXCLUDE_PRIOR_SAMPLE_SHAS = EXCLUDE_SAMPLE1_SHAS | EXCLUDE_SAMPLE2_SHAS
+
+
+def effective_subject(subject: str, message: str) -> str:
+    """Subject line, or the PR title (first non-empty body line) for merge subjects."""
+    subj = (subject or "").strip()
+    if not subj and message:
+        subj = message.strip().splitlines()[0] if message.strip() else ""
+    if MERGE_SUBJECT.search(subj):
+        lines = (message or "").splitlines()
+        # Body starts after the subject line.
+        body = lines[1:] if lines and lines[0].strip() == subj else lines
+        for line in body:
+            if line.strip():
+                return line.strip()
+    return subj
+
+
+def is_fix_message(subject: str, message: str) -> bool:
+    """DR-009 section 5: fix word in the effective subject, or closing keyword + #N."""
+    if FIX_SUBJECT.search(effective_subject(subject, message)):
+        return True
+    return bool(CLOSING_REF.search(message or "") or CLOSING_REF.search(subject or ""))
+
+
+def security_text_hit(text: str) -> bool:
+    return bool(SECURITY_DR009.search(text or ""))
+
+
+def api_compat_tag(subject: str, message: str) -> bool:
+    return bool(API_COMPAT.search(effective_subject(subject, message)) or API_COMPAT.search(message or ""))
+
+
+def linked_issue_numbers(github_repo: str, message: str) -> list[int]:
+    """Same-repository #N, owner/repo#N, and issue/PR URLs only."""
+    owner, name = github_repo.split("/", 1)
+    found: set[int] = set()
+    for m in re.finditer(r"(?<![\w/.-])#(\d+)\b", message or ""):
+        found.add(int(m.group(1)))
+    for m in re.finditer(r"\b([\w.-]+)/([\w.-]+)#(\d+)\b", message or ""):
+        if m.group(1).lower() == owner.lower() and m.group(2).lower() == name.lower():
+            found.add(int(m.group(3)))
+    for m in re.finditer(r"https://github\.com/([^/\s]+)/([^/\s]+)/(?:issues|pull)/(\d+)", message or ""):
+        if m.group(1).lower() == owner.lower() and m.group(2).lower() == name.lower():
+            found.add(int(m.group(3)))
+    return sorted(found)
+
+
+class LinkedIssueCache:
+    """Read-only GitHub issue/PR title+label lookups, cached on disk.
+
+    Only training repositories may be queried (guard_repo is enforced).
+    """
+
+    def __init__(self, path: str | None, fetch: bool = True):
+        self.path = path
+        self.fetch = fetch
+        self.data: dict[str, dict] = {}
+        self.fetched = 0
+        if path and os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                loaded = json.load(fh)
+            self.data = loaded.get("items", loaded)
+
+    def get(self, github_repo: str, number: int) -> dict:
+        guard_repo(github_repo)
+        key = f"{github_repo}#{number}"
+        if key in self.data:
+            return self.data[key]
+        if not self.fetch:
+            return {"unavailable": True, "why": "not-in-cache-and-fetch-disabled"}
+        proc = subprocess.run(
+            ["gh", "api", f"repos/{github_repo}/issues/{number}"],
+            capture_output=True, text=True, check=False,
+        )
+        rec: dict[str, Any]
+        if proc.returncode != 0:
+            rec = {"unavailable": True, "why": (proc.stderr or "").strip()[:200]}
+        else:
+            try:
+                raw = json.loads(proc.stdout)
+                rec = {
+                    "title": raw.get("title") or "",
+                    "labels": [lab.get("name", "") for lab in raw.get("labels") or []],
+                    "is_pull_request": "pull_request" in raw,
+                }
+            except json.JSONDecodeError:
+                rec = {"unavailable": True, "why": "bad-json"}
+        rec["retrieved_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self.data[key] = rec
+        self.fetched += 1
+        return rec
+
+    def save(self) -> None:
+        if not self.path:
+            return
+        out_dir = os.path.dirname(os.path.abspath(self.path))
+        os.makedirs(out_dir, exist_ok=True)
+        with open(self.path, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "note": (
+                        "DR-009 linked issue/PR titles and labels for post-T training "
+                        "candidates (read-only GitHub REST via gh api). Bodies are not "
+                        "stored or scanned. retrieved_at is UTC."
+                    ),
+                    "items": dict(sorted(self.data.items())),
+                },
+                fh,
+                indent=2,
+            )
+            fh.write("\n")
+
+
+def linked_issue_security_hit(github_repo: str, message: str, cache: LinkedIssueCache | None) -> tuple[bool, list[str]]:
+    if cache is None:
+        return False, []
+    hits = []
+    for n in linked_issue_numbers(github_repo, message):
+        rec = cache.get(github_repo, n)
+        if rec.get("unavailable"):
+            continue
+        text = " ".join([rec.get("title") or ""] + list(rec.get("labels") or []))
+        if security_text_hit(text):
+            hits.append(f"#{n}")
+    return bool(hits), hits
+
+
+def _test_items(tree: ast.AST, path_key: str) -> tuple[set[tuple], set[tuple]]:
+    """(test functions keyed by (path, qualname), parametrize cases keyed by (path, argnames, case))."""
+    funcs = {(path_key, q) for q in _walk_test_functions(tree)}
+    cases = set()
+    for c in _parametrize_cases(tree):
+        _q, argnames, case = c.split("|", 2)
+        cases.add((path_key, argnames, case))
+    return funcs, cases
+
+
+def test_preimage_sources(repo: str, sha: str, parent: str | None) -> list[tuple[str, str | None]]:
+    """Changed test files as (post_path, pre_path) using rename/copy detection.
+
+    Deleted test files are returned as (None-post) with their pre path; they
+    contribute removed functions and assertions.
+    """
+    if not parent:
+        out = run_git(repo, ["show", "--name-status", "--format=", sha], check=False)
+    else:
+        out = run_git(
+            repo,
+            ["diff", "--name-status", "--find-renames", "--find-copies", parent, sha],
+            check=False,
+        )
+    pairs: list[tuple[str, str | None]] = []
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 2:
+            continue
+        status = parts[0]
+        if status.startswith(("R", "C")) and len(parts) >= 3:
+            old, new = parts[1], parts[2]
+            if is_test_path(new) or is_test_path(old):
+                pairs.append((new, old))
+        elif status.startswith("D"):
+            if is_test_path(parts[1]):
+                pairs.append(("", parts[1]))
+        elif status.startswith("A"):
+            if is_test_path(parts[1]):
+                pairs.append((parts[1], None))
+        else:
+            if is_test_path(parts[1]):
+                pairs.append((parts[1], parts[1]))
+    return pairs
+
+
+def has_new_test_or_assertion_dr009(repo: str, sha: str, parent: str | None = None) -> bool:
+    """DR-009 section 4: rename-aware A1-A4 across the commit's changed test files."""
+    if parent is None:
+        parent = commit_parent(repo, sha)
+    pairs = test_preimage_sources(repo, sha, parent)
+    pre_funcs: set[tuple] = set()
+    post_funcs: set[tuple] = set()
+    pre_cases: set[tuple] = set()
+    post_cases: set[tuple] = set()
+    pre_asserts: list[ast.AST] = []
+    post_asserts: list[ast.AST] = []
+    for post_path, pre_path in pairs:
+        key = post_path or pre_path or ""
+        pre_src = (_blob(repo, parent, pre_path) or "") if (parent and pre_path) else ""
+        post_src = (_blob(repo, sha, post_path) or "") if post_path else ""
+        pre_tree = _parse_source(pre_src, key)
+        post_tree = _parse_source(post_src, key)
+        if pre_tree is None or post_tree is None:
+            # A4: per-file line fallback with the same net-count rule.
+            pre_names = _line_test_names(pre_src)
+            post_names = _line_test_names(post_src)
+            if len(post_names - pre_names) > len(pre_names - post_names):
+                return True
+            if post_path and (_line_assert_skels(post_src) - _line_assert_skels(pre_src)):
+                return True
+            continue
+        f_pre, c_pre = _test_items(pre_tree, key)
+        f_post, c_post = _test_items(post_tree, key)
+        pre_funcs |= f_pre
+        post_funcs |= f_post
+        pre_cases |= c_pre
+        post_cases |= c_post
+        pre_asserts.extend(_assertion_nodes(pre_tree))
+        post_asserts.extend(_assertion_nodes(post_tree))
+    # A1: net new test functions.
+    if len(post_funcs - pre_funcs) > len(pre_funcs - post_funcs):
+        return True
+    # A2: new parametrize case (function name ignored).
+    if post_cases - pre_cases:
+        return True
+    # A3: pooled assertion skeletons.
+    pre_const_set = {_const_skel(a) for a in pre_asserts}
+    if not any(_const_skel(a) not in pre_const_set for a in post_asserts):
+        return False
+    pre_counts: dict[str, int] = defaultdict(int)
+    for a in pre_asserts:
+        pre_counts[_full_skel(a)] += 1
+    for a in post_asserts:
+        s = _full_skel(a)
+        if pre_counts.get(s, 0) > 0:
+            pre_counts[s] -= 1
+        else:
+            return True
+    return False
+
+
+def function_nodes_by_qualname(source: str, path: str) -> dict[str, list[ast.AST]] | None:
+    try:
+        tree = ast.parse(source or "", filename=path)
+    except SyntaxError:
+        return None
+    found: dict[str, list[ast.AST]] = defaultdict(list)
+
+    def visit(node: ast.AST, stack: list[str]) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.ClassDef):
+                visit(child, stack + [child.name])
+            elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                found[_function_qualname(stack, child.name)].append(child)
+                visit(child, stack + [child.name])
+            else:
+                visit(child, stack)
+
+    visit(tree, [])
+    return dict(found)
+
+
+def blame_lines(repo: str, rev: str, path: str, lines: list[int]) -> dict[int, dict]:
+    """Plain `git blame --porcelain` (no -w/-M/-C). Returns line -> {sha, author_time}."""
+    if not lines:
+        return {}
+    args = ["blame", "--porcelain"]
+    for ln in sorted(set(lines)):
+        args += ["-L", f"{ln},{ln}"]
+    args += [rev, "--", path]
+    out = run_git(repo, args, check=False)
+    author_time: dict[str, int] = {}
+    result: dict[int, dict] = {}
+    cur_sha = None
+    header = re.compile(r"^([0-9a-f]{40}) (\d+) (\d+)(?: (\d+))?$")
+    pending: list[tuple[str, int]] = []
+    for line in out.splitlines():
+        m = header.match(line)
+        if m:
+            cur_sha = m.group(1)
+            pending.append((cur_sha, int(m.group(3))))
+            continue
+        if line.startswith("author-time ") and cur_sha:
+            author_time[cur_sha] = int(line.split()[1])
+    for sha, final_line in pending:
+        result[final_line] = {"sha": sha, "author_time": author_time.get(sha)}
+    return result
+
+
+def primary_region_checks(
+    repo: str,
+    parent: str,
+    sha: str,
+    region: dict,
+    file_entry: dict | None,
+    cut: dt.datetime,
+    t_ancestors: set[str],
+) -> dict:
+    """DR-009 sections 1 and 3 on the primary region. Returns {ok, reason, ...}."""
+    if not file_entry:
+        return {"ok": False, "reason": "primary-no-pre-T-blamed-line", "detail": "no-file-entry"}
+    ppath = file_entry.get("old_path") or file_entry.get("new_path")
+    npath = file_entry.get("new_path") or file_entry.get("old_path")
+    qn = region["qualname"]
+    parent_src = run_git(repo, ["show", f"{parent}:{ppath}"], check=False) if ppath else ""
+    parent_nodes = function_nodes_by_qualname(parent_src, ppath or "")
+    if not parent_nodes or qn not in parent_nodes:
+        return {"ok": False, "reason": "primary-no-pre-T-blamed-line", "detail": "no-identical-qualname-in-parent"}
+    spans = [
+        (n.lineno, getattr(n, "end_lineno", n.lineno) or n.lineno)
+        for n in parent_nodes[qn]
+    ]
+    minus: set[int] = set()
+    for h in file_entry.get("hunks") or []:
+        minus.update(h.get("minus_lines") or [])
+    in_func = sorted(ln for ln in minus if any(s <= ln <= e for s, e in spans))
+    if not in_func:
+        return {"ok": False, "reason": "primary-no-pre-T-blamed-line", "detail": "pure-insertion"}
+    blamed = blame_lines(repo, parent, ppath, in_func)
+    cut_epoch = int(cut.timestamp())
+    pre_t_lines = [
+        ln for ln, b in blamed.items()
+        if b.get("author_time") is not None and b["author_time"] < cut_epoch and b["sha"] in t_ancestors
+    ]
+    if not pre_t_lines:
+        return {
+            "ok": False,
+            "reason": "primary-no-pre-T-blamed-line",
+            "detail": "all-modified-lines-blame-post-T",
+            "modified_lines": len(in_func),
+        }
+    # Section 3: per-function typing-only.
+    post_src = run_git(repo, ["show", f"{sha}:{npath}"], check=False) if npath else ""
+    post_nodes = function_nodes_by_qualname(post_src, npath or "")
+    if post_nodes is not None and qn in post_nodes:
+        def stripped(nodes):
+            out = []
+            for n in nodes:
+                s = _TypingStripper().visit(copy.deepcopy(n))
+                out.append(ast.dump(_strip_locs(s), include_attributes=False))
+            return out
+        if stripped(parent_nodes[qn]) == stripped(post_nodes[qn]):
+            return {"ok": False, "reason": "primary-typing-only", "detail": "function-unchanged-after-B1-strip"}
+    return {
+        "ok": True,
+        "reason": None,
+        "modified_lines": len(in_func),
+        "pre_t_blamed_lines": len(pre_t_lines),
+    }
+
+
 def guard_repo(github_repo: str) -> None:
     key = github_repo.strip().lower()
     if key in EVAL_REPOS or any(key.endswith("/" + ev.split("/")[1]) for ev in EVAL_REPOS):
@@ -1181,6 +1584,8 @@ def classify_commits(
     commits: list[dict],
     cut: dt.datetime,
     t_sha: str,
+    github_repo: str | None = None,
+    issue_cache: "LinkedIssueCache | None" = None,
 ) -> tuple[list[dict], list[dict], dict]:
     post_a = []
     pre_a = []
@@ -1202,7 +1607,8 @@ def classify_commits(
             continue
         reason = exclusion_reason(commit["message"], commit["paths"])
         test_paths = [p for p in commit["paths"] if is_test_path(p)]
-        is_fix = bool(FIX_LIKE.search(commit["message"]))
+        # DR-009 section 5: anchored fix-message rule.
+        is_fix = is_fix_message(commit["subject"], commit["message"])
         if post and test_paths:
             counters["post_t_changes_tests"] += 1
         if reason:
@@ -1225,10 +1631,18 @@ def classify_commits(
             if post:
                 excluded[tight] += 1
             continue
-        if not has_new_test_or_assertion(repo, commit["sha"], test_paths):
+        # DR-009 section 4: rename-aware A1-A4.
+        if not has_new_test_or_assertion_dr009(repo, commit["sha"]):
             if post:
                 excluded["no-new-test-or-assertion"] += 1
             continue
+        if post and github_repo and issue_cache is not None:
+            # DR-009 section 6: linked issue / PR titles and labels (post-T only).
+            hit, refs = linked_issue_security_hit(github_repo, commit["message"], issue_cache)
+            if hit:
+                excluded["security-linked-issue-or-pr"] += 1
+                continue
+        rec["api_compat_tag"] = api_compat_tag(commit["subject"], commit["message"])
         if post:
             post_a.append(rec)
         elif in_t_tree:
@@ -1341,6 +1755,9 @@ def fallback_match_file(
             }
             hits[region_key(rec)] = rec
             continue
+        # DR-009 section 2: the unique-leaf fallback form is withdrawn.
+        if not ALLOW_UNIQUE_LEAF_FALLBACK:
+            continue
         lf = qualname_leaf(qn)
         if leaf_count.get(lf) == 1 and changed_leaf_count.get(lf) == 1:
             r = leaf_to_region[lf]
@@ -1363,6 +1780,8 @@ def attribute_commit(
     commit: dict,
     t_sha: str,
     regions_by_path: dict[str, list[dict]],
+    cut: dt.datetime | None = None,
+    t_ancestors: set[str] | None = None,
 ) -> dict:
     sha = commit["sha"]
     parent = commit_parent(repo, sha)
@@ -1468,6 +1887,7 @@ def attribute_commit(
                 ),
                 "attribution": "span",
                 "fallback_kind": None,
+                "parent_path": ppath,
             }
             key = region_key(rec)
             prev = hit_keys.get(key)
@@ -1499,6 +1919,7 @@ def attribute_commit(
             changed = [c for c in changed if c["qualname"] in parent_qns]
         matches = fallback_match_file(changed, t_path, regions_by_path.get(t_path, []))
         for rec in matches:
+            rec["parent_path"] = ppath
             key = region_key(rec)
             if key not in hit_keys:
                 hit_keys[key] = rec
@@ -1511,7 +1932,21 @@ def attribute_commit(
         discarded.append(r)
     regions = primary
     reasons_out = []
-    if not regions:
+    primary_check = None
+    if regions and cut is not None and t_ancestors is not None:
+        # DR-009 sections 1 and 3: blame-at-cut and per-function typing check.
+        # No fall-through to secondary regions.
+        entry_by_ppath = {(f.get("old_path") or f.get("new_path")): f for f in source_files}
+        prim = regions[0]
+        primary_check = primary_region_checks(
+            repo, parent, sha, prim, entry_by_ppath.get(prim.get("parent_path")), cut, t_ancestors,
+        )
+        if not primary_check["ok"]:
+            prim["failed_primary_check"] = primary_check["reason"]
+            discarded.append(prim)
+            regions = []
+            reasons_out.append(primary_check["reason"])
+    if not regions and not reasons_out:
         if unmapped_added_after and not mapped_any:
             reasons_out.append("changed-lines-introduced-after-T")
         if no_span:
@@ -1531,6 +1966,7 @@ def attribute_commit(
         "reasons": reasons_out,
         "fallback_regions": sum(1 for r in regions if r.get("attribution") == "fallback_qualname"),
         "span_regions": sum(1 for r in regions if r.get("attribution") == "span"),
+        "primary_check": primary_check,
         "debug": {
             "mapped_any": mapped_any,
             "unmapped_added_after": unmapped_added_after,
@@ -1702,7 +2138,12 @@ def region_id(r: dict) -> str:
     return f"{r['path']}:{r['qualname']}:{r['start_line']}-{r['end_line']}"
 
 
-def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
+def process_repo(
+    github_repo: str,
+    repo_dir: str,
+    cut: dt.datetime,
+    issue_cache: "LinkedIssueCache | None" = None,
+) -> dict:
     guard_repo(github_repo)
     if not os.path.isdir(repo_dir):
         raise SystemExit(f"clone missing for {github_repo}: directory not found")
@@ -1711,7 +2152,10 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
     print(f"  snapshot {t_sha[:12]}", flush=True)
     commits = load_commits(repo_dir)
     print(f"  loaded {len(commits)} non-merge commits", flush=True)
-    post_a, pre_a, counters = classify_commits(repo_dir, commits, cut, t_sha)
+    post_a, pre_a, counters = classify_commits(
+        repo_dir, commits, cut, t_sha, github_repo=github_repo, issue_cache=issue_cache,
+    )
+    t_ancestors = ancestor_set(repo_dir, t_sha)
     print(f"  post-T Path A candidates: {len(post_a)}; test-changing: {counters.get('post_t_changes_tests')}", flush=True)
 
     tree_files = list_tree_files(repo_dir, t_sha)
@@ -1745,7 +2189,9 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
     for i, commit in enumerate(post_a, 1):
         if i % 10 == 0 or i == 1:
             print(f"  attributing {i}/{len(post_a)}", flush=True)
-        result = attribute_commit(repo_dir, commit, t_sha, regions_by_path)
+        result = attribute_commit(
+            repo_dir, commit, t_sha, regions_by_path, cut=cut, t_ancestors=t_ancestors,
+        )
         stats = diff_numstat(repo_dir, commit["sha"])
         def slim_region(r):
             return {
@@ -1774,6 +2220,8 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             "reasons": result["reasons"],
             "fallback_regions": result.get("fallback_regions", 0),
             "span_regions": result.get("span_regions", 0),
+            "primary_check": result.get("primary_check"),
+            "api_compat_tag": bool(commit.get("api_compat_tag")),
         }
         attr_records.append(rec)
         if result["unattributable"]:
@@ -1854,6 +2302,12 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             elif r.get("fallback_kind") == "unique_leaf":
                 unique_leaf_pairs += 1
 
+    primary_fail_counts: dict[str, int] = defaultdict(int)
+    for rec in unattributable:
+        pc = rec.get("primary_check") or {}
+        if pc and not pc.get("ok"):
+            primary_fail_counts[f"{pc.get('reason')}:{pc.get('detail')}"] += 1
+    api_compat_attributed = sum(1 for a in attributed if a.get("api_compat_tag"))
     meets_floor_15 = len(attributed) >= 15
     meets_floor = len(attributed) >= ATTRIBUTED_FLOOR
     return {
@@ -1886,6 +2340,8 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             "pre_t_path_a_commits": len(pre_a),
             "meets_15_attributed_floor": meets_floor_15,
             "meets_10_attributed_floor": meets_floor,
+            "primary_check_failures": dict(primary_fail_counts),
+            "api_compat_tagged_attributed": api_compat_attributed,
         },
         "fallback_pairs": fallback_pairs,
         "baseline_p_at_20": p_at_k,
@@ -1912,7 +2368,7 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
 def pick_sample(
     results: list[dict],
     sample_size: int,
-    seed: str = SAMPLE_SEED_2,
+    seed: str = SAMPLE_SEED_3,
     exclude_shas: set[str] | frozenset[str] | None = None,
 ) -> list[dict]:
     exclude_shas = exclude_shas or frozenset()
@@ -1970,43 +2426,33 @@ def pick_sample(
 
 def render_sample_markdown(sample: list[dict], seed: str, sample_size: int) -> str:
     lines = [
-        "# E101 training verification rehearsal sample 2",
+        "# E101 training verification sample 3",
         "",
-        "- **Date:** 2026-11-29",
-        "- **Status:** Training rehearsal only, under DR-007 + DR-008.",
-        "  No prospector or baseline scores are included. Evaluation",
-        "  repositories are not in this sample and were not inspected.",
-        "- **Protocol:** [E101](E101-real-repo-replay.md),",
-        "  [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),",
-        "  [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md),",
-        "  [DR-008](../decisions/DR-008-proposed-verification-tightening.md)",
+        "- **Date:** 2026-11-30 (America/Vancouver, UTC-7)",
+        "- **Status:** Training repositories only. No prospector or baseline",
+        "  scores or ranks are included. Evaluation repositories are not in",
+        "  this sample.",
         f"- **Sample seed:** `{seed}`",
-        "- **Exclusion:** every commit from the first rehearsal",
-        "  (`e101-verification-sample-training.md`) is excluded.",
+        "- **Exclusion:** every commit that appeared on an earlier training",
+        "  verification sheet is excluded.",
         f"- **Target size:** {sample_size}; **drawn:** {len(sample)}",
-        *(["- **Note:** fewer than 20 attributed training fixes remained after exclusions, so the sample is the full remaining set."] if len(sample) < sample_size else []),
+        *(["- **Note:** fewer attributed training items were eligible than the target, so the sample is the full eligible set."] if len(sample) < sample_size else []),
         "",
-        "## Who should review this",
+        "## Reviewer instructions",
         "",
-        "A **separate agent** — not the agent that implemented the",
-        "training census, attribution prototype, or any later scores —",
-        "should re-judge each item: does it meet the official Path A",
-        "definition under DR-007 + DR-008 (a post-T, author-date,",
-        "bug-fix commit that adds a new test function, parametrize",
-        "case, or assertion, after the exclusion list, attributed to",
-        "the listed pre-T primary region)? Answer yes, no, or unsure.",
-        "The reviewer must not be shown prospector or baseline",
-        "scores or ranks.",
+        "A **separate agent** that did not build the census, attribution,",
+        "this sheet, or any scores should review each item.",
         "",
-        "The implementing agent that prepared this sheet must **not**",
-        "carry out or dispatch that review. Kevin should hand the sheet",
-        "to the separate reviewing agent.",
+        "**Read only two files in this repository:** this sheet and",
+        "[`experiments/E101-path-a-rules.md`](E101-path-a-rules.md). Do not",
+        "open decision records, census files, data files, other experiment",
+        "files, earlier verification sheets, or earlier review files. Do not",
+        "look up or ask for prospector or baseline scores or ranks. You may",
+        "clone and read the upstream repository history for each item.",
         "",
-        "Agreement will later be scored against the official automated",
-        "labels (all items below were automatically labelled Path A and",
-        "attributed to the listed pre-T region). Thresholds remain",
-        "Cohen's κ ≥ 0.70, or simple yes/no agreement ≥ 90% under the",
-        "E101 treatment of \"unsure\".",
+        "For each item judge columns (a), (b), and (c) as defined in",
+        "section 7 of the rules file, give an overall verdict (yes / no /",
+        "unsure) and a confidence, with a one-line reason.",
         "",
         "## Items",
         "",
@@ -2061,7 +2507,22 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Limit to this owner/name (repeatable). Still refused if it is an eval repo.",
     )
+    parser.add_argument(
+        "--linked-issue-cache",
+        default=None,
+        help="DR-009 linked issue/PR title+label cache (JSON); created or extended.",
+    )
+    parser.add_argument(
+        "--no-fetch-linked-issues",
+        action="store_true",
+        help="Use only the cache; uncached references are recorded as unavailable.",
+    )
     args = parser.parse_args(argv)
+    issue_cache = (
+        LinkedIssueCache(args.linked_issue_cache, fetch=not args.no_fetch_linked_issues)
+        if args.linked_issue_cache
+        else None
+    )
     cut = parse_cut(args.cut_t)
     selected = TRAINING_REPOS
     if args.only_repo:
@@ -2071,14 +2532,16 @@ def main(argv: list[str] | None = None) -> int:
         guard_repo(github_repo)
         dirname = CLONE_DIR_NAME.get(github_repo, github_repo.split("/", 1)[1])
         repo_dir = os.path.join(args.clones_dir, dirname)
-        results.append(process_repo(github_repo, repo_dir, cut))
+        results.append(process_repo(github_repo, repo_dir, cut, issue_cache=issue_cache))
+        if issue_cache is not None:
+            issue_cache.save()
 
     sample = (
         pick_sample(
             results,
             args.sample_size,
-            seed=SAMPLE_SEED_2,
-            exclude_shas=EXCLUDE_SAMPLE1_SHAS,
+            seed=SAMPLE_SEED_3,
+            exclude_shas=EXCLUDE_PRIOR_SAMPLE_SHAS,
         )
         if args.sample_out
         else []
@@ -2091,29 +2554,37 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "schema_version": 1,
         "study": "E101",
-        "kind": "training-census-attribution-baselines-dr008",
+        "kind": "training-census-attribution-baselines-dr009",
         "scored_prospector": False,
         "evaluation_repos_inspected": False,
         "cut_t": cut.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "amendment": "DR-008",
+        "amendment": "DR-009",
+        "linked_issue_lookups": bool(issue_cache is not None),
         "outcome": "path_a_only",
         "k": 20,
         "retrieved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "retrieved_at_zone_note": "UTC; report in America/Vancouver (UTC-7)",
         "script": "scripts/e101_training_census.py",
         "note": (
-            "Training only, under DR-007 + DR-008 (floor 10; exact then "
-            "unique-leaf fallback narrowed by parent-existence; cap of 8 "
-            "as a backstop; primary-region credit; new test or assertion; "
-            "typing/typo/refactor and keyword-only exclusions; ReDoS "
+            "Training only, under DR-007 + DR-008 + DR-009 (floor 10; "
+            "fallback only on identical qualified name; cap of 8 as a "
+            "backstop; primary-region credit with blame-at-cut and "
+            "per-function typing check, no fall-through; rename-aware new "
+            "test or assertion; anchored fix message; broadened security "
+            "exclusion incl. linked issue/PR titles and labels; ReDoS "
             "excluded; post-T by author date). No prospector composite was "
             "scored or tuned. Evaluation repositories were not cloned or "
-            "inspected. The first verification sample file was not edited."
+            "inspected. Earlier verification sample files were not edited."
         ),
         "repos": slim_repos,
     }
     if args.sample_out:
-        summary["verification_sample_seed"] = SAMPLE_SEED_2
+        summary["verification_sample_seed"] = SAMPLE_SEED_3
+        summary["verification_sample_excluded_prior_shas"] = len(EXCLUDE_PRIOR_SAMPLE_SHAS)
+        summary["verification_sample_eligible"] = sum(
+            1 for r in results for a in r["attributed"]
+            if a["regions"] and a["sha"] not in EXCLUDE_PRIOR_SAMPLE_SHAS
+        )
         summary["verification_sample_ids"] = [
             {"sample_id": s["sample_id"], "github_repo": s["github_repo"], "sha": s["sha"]}
             for s in sample
@@ -2126,7 +2597,7 @@ def main(argv: list[str] | None = None) -> int:
         fh.write("\n")
     print(f"wrote {args.json_out}", flush=True)
     if args.sample_out:
-        text = render_sample_markdown(sample, SAMPLE_SEED_2, args.sample_size)
+        text = render_sample_markdown(sample, SAMPLE_SEED_3, args.sample_size)
         with open(args.sample_out, "w", encoding="utf-8") as fh:
             fh.write(text)
         print(f"wrote {args.sample_out}", flush=True)
