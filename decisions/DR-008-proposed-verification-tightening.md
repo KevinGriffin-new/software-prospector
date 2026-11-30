@@ -1,9 +1,119 @@
-# DR-008: Proposed E101 verification tightening (draft)
+# DR-008: E101 verification tightening
 
 - **Date:** 2026-11-29
-- **Status:** Proposed (not adopted, not applied, does not amend DR-007)
+- **Timezone:** America/Vancouver (UTC-7)
+- **Status:** Accepted (still design only; E101 is not frozen and has not been scored)
 - **Related:** [DR-005](DR-005-real-repo-replay.md), [DR-006](DR-006-e101-pre-census-defaults.md), [DR-007](DR-007-e101-floor-fallback-cap.md), [E101](../experiments/E101-real-repo-replay.md), [amended training census](../experiments/E101-training-census-amended.md)
-- **Scope:** Draft candidate rules prompted by a training-only blinded review of the 20-item rehearsal sample. This record does **not** change the official Path A definition, attribution, floor, cap, T, k, margin, or split. It must not be applied to the census or to evaluation repositories unless a later accepted decision says so.
+- **Amends:** the E101 Path A outcome definition and attribution rules. This record does **not** change cut T, k = 20, the 0.10 margin, the hash-based training/evaluation split, the floor of 10, or the per-commit cap value of 8 from DR-007. The cap is retained as a backstop; under rule F below it does not bind because at most one region is credited.
+- **Prior wording:** The original Proposed draft is retained below, marked, and is no longer in force. Training-only projections in that draft were estimates made before this adoption and before the official DR-008 rerun; they are not official counts.
+
+Kevin approved adopting DR-008 in full on 2026-11-29. The six candidate rules are now binding, with the open questions resolved below. This record is committed **before** the training-only rerun under DR-007 + DR-008. Evaluation repositories remain untouched.
+
+## Decision
+
+Official Path A and attribution for E101 are the DR-006 / DR-007 rules plus all six of the following. A candidate must satisfy every applicable rule. Ambiguous cases default to exclusion from the official label set. The checks are operational and deterministic; residual cases the checks cannot see are listed, not wished away.
+
+### 1. New test or new assertion (not signature- or expected-count-only)
+
+A Path A commit must still change at least one recognised test path (existing `is_test_path` rule). In addition, at least one changed test path must satisfy **A1, A2, or A3** when comparing the parent blob to the commit blob (a newly added test file is compared against an empty pre-image).
+
+Files are parsed with the Python AST when possible. Line and column numbers are ignored. If a blob does not parse, a documented line-based fallback is used (A4).
+
+**Test function.** A `FunctionDef` or `AsyncFunctionDef` whose name starts with `test` or ends with `_test`.
+
+**Assertion node.** Any of: an `ast.Assert`; a `with` / `async with` (or `Call`) whose callee is `pytest.raises`, `pytest.warns`, `pytest.deprecated_call`, `pytest.fail`, a bare `raises` / `warns` / `deprecated_call`, or a `unittest` / `TestCase` method matching `assert*` or `fail` (including `self.assertEqual`, `self.assertRaises`, …); a `Call` to `numpy.testing.assert_*`, `np.testing.assert_*`, `assert_equal`, `assert_allclose`, `assert_array_equal`, `assert_array_almost_equal`, or a name or attribute matching `^assertParse` or `^assertRaises`.
+
+**Normalisation.**
+- *Constants-stripped skeleton:* `ast.dump` of the assertion node with all `Constant` values replaced by the placeholder `LIT`.
+- *Fully-stripped skeleton:* the same, also replacing every `Name` and `Attribute.attr` with the placeholder `ID`.
+
+**A1. New test function.** A test-function qualified name (`ClassName.method` or the function name) is present in the post-image AST and absent from the pre-image AST of that file.
+
+**A2. New parametrize case.** For a `@pytest.mark.parametrize` (or `@parametrize`) decorator on a test function, each top-level case in the parameter list is dumped with line numbers stripped. A case that appears for that function and `argnames` in the post-image and not in the pre-image counts as a new test.
+
+**A3. New assertion.** There exists an assertion node in the post-image whose constants-stripped skeleton is not present in the pre-image, *and* it is not the case that every post-image fully-stripped assertion skeleton can be matched one-to-one against the pre-image fully-stripped set (i.e. the assertion changes are not only identifier renames plus literal edits). Changing an expected count or expected string in an otherwise identical assertion therefore does not qualify. Renaming identifiers in existing assertions, without a new constants-stripped skeleton that is not explained by a matching fully-stripped pre-image set, does not qualify. Adding a genuinely new assertion shape, or an assertion on a new call/attribute structure, does.
+
+**A4. Parse fallback.** If either blob of a test path fails to parse, A1–A3 are replaced for that file by: (i) a test-function name (`def test_…` or `def …_test(`) present in the post-image text and not in the pre-image text, or (ii) a line matching an assertion token (`assert`, `pytest.raises`, `pytest.warns`, `self.assert`, `self.fail`, `assert_equal`, `assert_allclose`, `assertParse`) whose constants (string and numeric literals) have been replaced by `LIT` and which is not in the similarly normalised pre-image line set.
+
+A commit that only adapts test signatures, updates expected counts, or retouches tests to follow a rename fails this rule and is not Path A.
+
+### 2. Exclude typo / typing / refactor-only diffs and message-keyword-only "fixes"
+
+Apply these checks to non-test Python product files in the commit (any changed `.py` path that is not a test path). Documentation, changelog, and data files are ignored here. If there are no non-test Python files, the existing docs-only / test-only holes already apply.
+
+**B1. Typing / comment / docstring / whitespace / typing-import only.** For each changed non-test Python file that parses, strip annotations (`annotation` on arguments and `AnnAssign`, return annotations), `typing` / `collections.abc` / `typing_extensions` imports, `TYPE_CHECKING` blocks, `typing.cast(...)` wrappers, and module/class/function docstrings, then compare `ast.dump` of the remainder (line numbers omitted). If every such file is unchanged after stripping, or the only remaining token differences in a parse-failed file are comments, docstrings, whitespace, or `TYPE_CHECKING` / annotation lines, the commit is excluded as typing-or-comment-only. This applies regardless of the message.
+
+**B2. Identifier-rename-only.** If B1 does not fire, compare fully identifier-normalised AST dumps (`Name` and `Attribute.attr` replaced by `ID`, annotations and docstrings already stripped as in B1). If the dumps match for every changed non-test Python file, the commit is excluded as a rename-only refactor. This applies regardless of the message.
+
+**B3. Typo-only string edits.** If the only remaining product differences after B1 stripping are `Constant` string or bytes values, and the message matches a typo/spelling pattern (`\b(typo|typos|typographical|spelling)\b`), the commit is excluded.
+
+**B4. Message-keyword-only fix signal.** Let the *stripped message* be the commit subject and body after removing: typo/typing/refactor phrases (including "type hints", "type annotations", "extract class", "rename", "refactor"); enhancement/feature phrases (`feat:`, `\benhancement\b`, `\bfeature\b`, `\badd(s|ed)? option\b`, `\bproposal\b`); and issue-closing tokens (`fixes? #N`, `closes? #N`, `resolves? #N`). If the stripped message no longer matches the Path A fix-like pattern, *and* at least one of the following holds, the commit is excluded: (i) B1, B2, or B3 would almost apply (product changes are annotations, comments, docstrings, typo strings, or renames) ; (ii) the unstripped subject or first line matches an enhancement/create-class/refactor pattern (`\b(add|adds|added) option\b`, `^feat\b`, `\benhancement\b`, `\bcreate \w+ class\b`, `\brefactor`, `\brename\b`). This is the rule that drops an enhancement whose only fix signal was `Fixes #N`, or a squashed refactor whose only fix signal was "Fix typo".
+
+The existing format/lint exclusion remains. These checks are conservative and will under-count some real fixes that are worded as typo or refactor work; they will not be loosened after seeing evaluation data.
+
+### 3. The fix must change code that existed at T
+
+A region may be credited only if the commit changes code that existed in the T snapshot, under one of these operational tests. The T tree and path-follow mapping are unchanged from DR-007.
+
+**C1. Span-backed change.** At least one pre-image changed line in a non-test candidate source file maps to a line inside the credited region's T span. This is the existing span-intersection test; it already means a T line was touched.
+
+**C2. Exact-qualname fallback,** used only when a Path A file has no span-backed region, is allowed only if a function with that exact qualified name exists *both* in the T file *and* in the parent tree of the commit (the function existed at T and is being modified, not first introduced in this commit).
+
+**C3. Unique-leaf fallback** is allowed only if the matched T region exists at T (always true of the T region set) *and* the changed function (the post- or parent-image function that matched the leaf) already exists in the parent tree. A function first introduced in this commit must not credit a different T function via unique-leaf (for example a new subclass override matched to a pre-T base method that this commit did not edit).
+
+A commit with no credited region under C1–C3 is unattributable. Files introduced after T remain unattributable.
+
+**Residual, recorded and not closed by this rule:** if a function existed at T and later post-T edits introduced a defect in that same span, a subsequent fix can still map onto the pre-T region (the rehearsal's post-T feature-completion case). Detecting "the defect was not present at T" requires a semantic judgment this census does not make. That residual is a reason for independent verification, not a reason to loosen C1–C3.
+
+### 4. ReDoS / catastrophic backtracking is excluded
+
+Commits whose subject or body match
+
+`\b(redos|re-?dos|catastrophic backtrack(?:ing)?|exponential backtrack(?:ing)?)\b`
+
+(case-insensitive) are excluded from Path A, even if they also change tests or improve parse correctness.
+
+**Rationale.** E101 is scoped to non-security, non-safety-critical numerical and data maintenance. ReDoS and exponential-backtracking fixes sit on the existing security and performance exclusion boundary. The conservative choice is to exclude them rather than argue case by case whether a hang on a crafted input is "correctness" or "hardening". The one training example (pyparsing `#725`) is therefore out of the official set. This choice is made before the rerun and will not be revisited on evaluation data.
+
+### 5. Post-T membership uses author date
+
+A commit is a **post-T outcome candidate** only if its **author date** is at or after T (`2024-01-01T00:00:00Z`) *and* it is not an ancestor of the T snapshot. A commit authored before T and merged after T is not a post-T outcome (it may still be recorded as pre-T Path A for the last-modified-by-bugfix feature if it is otherwise Path A, but it does not enter official post-T counts).
+
+**The T snapshot is unchanged:** it remains the last default-branch commit with *committer* date strictly before T. The tree at T does not move.
+
+**Rationale.** Committer date is often the merge date. Using it admitted patches written before T (in one training case, years before T) into the post-T outcome set. Author date is the better proxy for when the work was written. Authorship after T with a later merge still counts. Ancestor-of-T filtering prevents a backdated or skewed commit already in the T tree from being treated as a post-T outcome.
+
+Pre-T Path A for the last-modified-by-bugfix baseline uses author date < T, and that baseline still only inspects history that is an ancestor of the T snapshot (features remain pre-T only).
+
+### 6. Multi-region credit: one primary region
+
+After span mapping, fallback under rule 3, and the DR-007 cap of 8, credit **only the primary region** of the commit to the official positive set. The primary region is the first after a deterministic sort:
+
+1. larger pre-image intersection with the T span (fallback regions have intersection 0 and therefore lose to any span-backed region),
+2. then larger T span (`end_line - start_line + 1`),
+3. then lexicographic `(path, qualname, start_line)`.
+
+Regions not selected are recorded as not credited (they do not count as positives for P@20 and are not listed as the attributed region in a verification sample). Attributed *item* counts still treat the commit as one item if at least one region remains.
+
+The DR-007 cap value of 8 is unchanged and is retained as a backstop. Under this rule at most one region is official, so the cap does not bind.
+
+**Rationale.** The rehearsal showed peripheral functions in tangled commits receiving official credit. 1/n weights were already rejected in DR-007 because they would not reduce binary P@20 inflation. Primary-region credit is conservative and deterministic.
+
+### What is unchanged
+
+Cut T, k = 20, margin 0.10, the hash split, the floor of 10, the inconclusive rule (fewer than three evaluation repositories meeting the floor ⇒ inconclusive, not a pass), the C-extension exclusion, and the DR-007 fallback *forms* (exact then unique-leaf, unique-leaf still gated at 0.80 on training) remain as in DR-007, except that fallback is narrowed by rule 3 and credit is narrowed by rule 6.
+
+## Consequences
+
+The official training census must be rerun under these rules before any evaluation contact. A fresh blinded verification sample must be drawn from the new official attributed set, excluding every item from the first 20-item rehearsal, under a new documented seed. Training agreement on the first sample was 65%; this adoption is a tightening in response, not a claim that agreement will now clear 90%. If fewer training repositories meet the floor of 10 after the rerun, that is a recorded feasibility result; the rules will not be loosened to rescue the floor.
+
+## Prior proposed wording (retained, not in force)
+
+The text below is the 2026-11-29 Proposed draft, kept for the
+record. Status, scope, candidate-rule, and projection wording
+in this section are **not** the accepted rules. The Decision
+section above is binding. The projections were pre-adoption
+estimates and are not the official DR-008 census.
 
 ## Context
 

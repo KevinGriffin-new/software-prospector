@@ -7,7 +7,10 @@
   repositories were not cloned, counted, or inspected. No freeze
   tag was created. Proposed tightening in
   [DR-008](../decisions/DR-008-proposed-verification-tightening.md)
-  is **not adopted** and was **not applied** here.
+  was later **accepted**. The tables in *this* file are the
+  DR-007 training rerun and are not rewritten. The DR-008
+  training rerun is recorded separately, after the acceptance
+  commit.
 - **Protocol:** [E101](E101-real-repo-replay.md),
   [DR-006](../decisions/DR-006-e101-pre-census-defaults.md),
   [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md)

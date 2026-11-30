@@ -90,16 +90,50 @@ This amendment does not freeze E101 and does not authorise
 evaluation-repository clones, outcome counts, or prospector
 scores.
 
-## Proposed tightening (DR-008, not adopted)
+## Amendment of 2026-11-29 (DR-008)
 
-A training-only blinded review of the 20-item rehearsal sample
-fell short of the 90% agreement threshold (13 confirmed, 4
-rejected, 3 unsure). Candidate stricter outcome and attribution
-rules are drafted in
-[DR-008](../decisions/DR-008-proposed-verification-tightening.md).
-That record is **Proposed only**. It is not adopted, does not
-amend DR-007, and has not been applied to the census or to any
-evaluation repository.
+*(Prior wording of this box, retained: "Proposed tightening
+(DR-008, not adopted)". That draft is no longer in force.)*
+
+Kevin approved adopting
+[DR-008](../decisions/DR-008-proposed-verification-tightening.md)
+in full. A training-only blinded review of the first 20-item
+rehearsal had reached 13 confirmed, 4 rejected, and 3 unsure
+(65%), below the 90% agreement threshold. The six tightening
+rules are now official Path A / attribution rules. Cut T,
+k = 20, margin 0.10, the hash split, the floor of 10, and the
+cap value of 8 are unchanged. Evaluation repositories remain
+untouched. Prior wording is kept in the sections below and
+marked. This amendment is recorded before the DR-008 training
+rerun.
+
+1. **New test or new assertion.** Path A requires a new test
+   function, a new parametrize case, or a new assertion, not
+   merely a changed test path. Signature-only and
+   expected-count-only test edits do not qualify. The
+   operational AST (and parse-fallback) checks are in DR-008.
+2. **Typing / typo / refactor / keyword-only.** Typing- or
+   comment-only diffs, identifier-rename-only diffs, typo-only
+   string edits with a typo message, and commits whose only
+   fix signal is a message keyword (including enhancement
+   "Fixes #N") are excluded.
+3. **Code that existed at T.** A region is credited only if
+   the commit changes code that existed at T (span-backed
+   mapping, or fallback only when the function already existed
+   in the parent tree, not a newly introduced function).
+   Completing a post-T feature in a pre-T span remains a
+   recorded residual.
+4. **ReDoS excluded.** Exponential-backtracking and ReDoS
+   fixes are excluded as security/performance-adjacent.
+5. **Author date.** A commit is post-T only if its author date
+   is at or after T and it is not an ancestor of the T
+   snapshot. The T snapshot itself is still the last
+   default-branch commit with committer date before T.
+6. **Primary-region credit.** After fallback and the cap of 8,
+   only the primary region (largest intersection, then span,
+   then `(path, qualname, start_line)`) is an official
+   positive. The cap is retained as a backstop and does not
+   bind under this rule.
 
 
 ## Question
@@ -222,6 +256,16 @@ issue may be recorded for the verification sample; it is not
 required, and lack of a bug-like label does not disqualify a
 Path A item.
 
+**Amendment (DR-008):** "Post-T" for official Path A means
+author date at or after T, and the commit is not an ancestor
+of the T snapshot. "Adds or changes a regression test" means
+a new test function, a new parametrize case, or a new
+assertion under the DR-008 operational checks, not merely a
+changed test path. Typing, typo, and rename-only product
+diffs, message-keyword-only fixes, and ReDoS /
+catastrophic-backtracking commits are excluded. Details are
+in DR-008.
+
 "Classified as a bug fix" for Path A means the commit or pull
 request message matches a fix-like pattern (`fix`, `bug`,
 `regression`, `closes #N` / `fixes #N` and similar) and is not
@@ -254,6 +298,13 @@ if they change a test:
 Ambiguous cases are recorded and default to **exclusion** for the
 official label set, unless the independent verifier later agrees
 they meet the definition.
+
+**Amendment (DR-008):** The typo, refactor, and performance /
+security exclusions above are operationalised as in DR-008
+(typing/comment-only, rename-only, typo-only strings,
+message-keyword-only fix signals, and ReDoS / exponential
+backtracking). Feature work whose only fix signal is
+`Fixes #N` is excluded.
 
 ## Attribution of post-T fixes to pre-T regions
 
@@ -295,6 +346,15 @@ a score as ground truth.
 may attribute a Path A file when line mapping fails, and at most
 8 regions are credited per commit. Details are in DR-007. These
 rules do not remove the failure modes above.
+
+**Amendment (DR-008):** Fallback is narrowed: exact-qualname and
+unique-leaf may credit a T region only if the changed function
+already existed in the parent tree (no newly introduced
+function crediting a pre-T namesake or unique leaf). After the
+cap of 8, only the primary region is an official positive.
+The cap value is unchanged and is a backstop. A residual
+remains: a post-T defect in a function that existed at T can
+still map to the pre-T span.
 
 ## Baselines
 
