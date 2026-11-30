@@ -10,7 +10,7 @@
 - **Script:** [`scripts/e101_training_census.py`](../scripts/e101_training_census.py)
 - **Verification rehearsal sheet:** [`e101-verification-sample-training.md`](e101-verification-sample-training.md)
 
-**Later amendment:** [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md) changes the floor, adds fallback attribution, and caps regions per commit. The tables in *this* file are the pre-DR-007 training census and are not rewritten. The amended rerun is recorded separately.
+**Later amendment:** [DR-007](../decisions/DR-007-e101-floor-fallback-cap.md) changes the floor, adds fallback attribution, and caps regions per commit. The tables in *this* file are the pre-DR-007 training census and are not rewritten. The amended training rerun is in [E101-training-census-amended.md](E101-training-census-amended.md) and [data/e101-training-census-amended.json](../data/e101-training-census-amended.json). A separate proposed tightening ([DR-008](../decisions/DR-008-proposed-verification-tightening.md)) is not adopted and was not applied to either census.
 
 This census follows DR-006: Path A only; k = 20 and margin 0.10
 confirmed but not spent on evaluation data; hash split unchanged;

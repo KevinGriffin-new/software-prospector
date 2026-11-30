@@ -90,6 +90,18 @@ This amendment does not freeze E101 and does not authorise
 evaluation-repository clones, outcome counts, or prospector
 scores.
 
+## Proposed tightening (DR-008, not adopted)
+
+A training-only blinded review of the 20-item rehearsal sample
+fell short of the 90% agreement threshold (13 confirmed, 4
+rejected, 3 unsure). Candidate stricter outcome and attribution
+rules are drafted in
+[DR-008](../decisions/DR-008-proposed-verification-tightening.md).
+That record is **Proposed only**. It is not adopted, does not
+amend DR-007, and has not been applied to the census or to any
+evaluation repository.
+
+
 ## Question
 
 On selected public Python libraries in the non-security,

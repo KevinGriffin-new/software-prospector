@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import random
+import time
 import re
 import subprocess
 import sys
@@ -56,6 +57,10 @@ TRAINING_REPOS = [
 
 # Directory names under --clones-dir (repo name only; unique in this set).
 CLONE_DIR_NAME = {repo: repo.split("/", 1)[1] for repo in TRAINING_REPOS}
+
+REGION_CAP = 8
+ATTRIBUTED_FLOOR = 10
+FALLBACK_PRECISION_SEED = "e101-fallback-precision-training|2024-01-01T00:00:00Z"
 
 FIX_LIKE = re.compile(
     r"\b(fix|fixes|fixed|fixing|bugfix|bug-fix|hotfix|regression)\b"
@@ -652,6 +657,127 @@ def classify_commits(commits: list[dict], cut: dt.datetime) -> tuple[list[dict],
     return post_a, pre_a, dict(counters)
 
 
+
+def qualname_leaf(name: str) -> str:
+    return name.split(".")[-1]
+
+
+def region_key(r: dict) -> tuple:
+    return (r["path"], r["qualname"], r["start_line"], r["end_line"])
+
+
+def apply_region_cap(regions_meta: list[dict], cap: int = REGION_CAP) -> tuple[list[dict], list[dict]]:
+    """Keep at most cap regions. Preference: more intersecting mapped lines,
+    then span over fallback, then (path, qualname, start_line).
+    """
+    if len(regions_meta) <= cap:
+        for r in regions_meta:
+            r["capped_out"] = False
+        return regions_meta, []
+    def sort_key(r: dict):
+        span_first = 0 if r.get("attribution") == "span" else 1
+        return (
+            -int(r.get("intersection") or 0),
+            span_first,
+            r["path"],
+            r["qualname"],
+            r["start_line"],
+        )
+    ranked = sorted(regions_meta, key=sort_key)
+    kept, discarded = ranked[:cap], ranked[cap:]
+    for r in kept:
+        r["capped_out"] = False
+    for r in discarded:
+        r["capped_out"] = True
+    return kept, discarded
+
+
+def changed_functions_in_file(
+    repo: str,
+    parent: str,
+    sha: str,
+    file_entry: dict,
+) -> list[dict]:
+    """Functions in the parent (or post-image for additions) that contain hunk lines."""
+    ppath = file_entry.get("old_path") or file_entry.get("new_path")
+    npath = file_entry.get("new_path") or file_entry.get("old_path")
+    minus: set[int] = set()
+    plus: set[int] = set()
+    insert_pts: set[int] = set()
+    for h in file_entry.get("hunks") or []:
+        minus.update(h.get("minus_lines") or [])
+        plus.update(h.get("plus_lines") or [])
+        if h.get("old_count") == 0 and h.get("old_start"):
+            insert_pts.add(h["old_start"])
+    found: dict[str, dict] = {}
+    if ppath and (minus or insert_pts):
+        src = run_git(repo, ["show", f"{parent}:{ppath}"], check=False)
+        for r in extract_functions(src, ppath):
+            start, end = r["start_line"], r["end_line"]
+            if any(start <= ln <= end for ln in minus | insert_pts):
+                found[r["qualname"]] = r
+    if npath and plus:
+        src = run_git(repo, ["show", f"{sha}:{npath}"], check=False)
+        for r in extract_functions(src, npath):
+            start, end = r["start_line"], r["end_line"]
+            if any(start <= ln <= end for ln in plus):
+                found.setdefault(r["qualname"], r)
+    return list(found.values())
+
+
+def fallback_match_file(
+    changed: list[dict],
+    t_path: str,
+    t_regions: list[dict],
+) -> list[dict]:
+    """Exact qualname, then unique-leaf, same T file only."""
+    if not changed or not t_regions:
+        return []
+    t_by_qn = {}
+    leaf_count: dict[str, int] = defaultdict(int)
+    leaf_to_region: dict[str, dict] = {}
+    for r in t_regions:
+        t_by_qn[r["qualname"]] = r
+        lf = qualname_leaf(r["qualname"])
+        leaf_count[lf] += 1
+        leaf_to_region[lf] = r
+    changed_leaf_count: dict[str, int] = defaultdict(int)
+    for c in changed:
+        changed_leaf_count[qualname_leaf(c["qualname"])] += 1
+    hits: dict[tuple, dict] = {}
+    for c in changed:
+        qn = c["qualname"]
+        if qn in t_by_qn:
+            r = t_by_qn[qn]
+            rec = {
+                "path": t_path,
+                "qualname": r["qualname"],
+                "start_line": r["start_line"],
+                "end_line": r["end_line"],
+                "intersection": 0,
+                "attribution": "fallback_qualname",
+                "fallback_kind": "exact",
+                "changed_qualname": qn,
+            }
+            hits[region_key(rec)] = rec
+            continue
+        lf = qualname_leaf(qn)
+        if leaf_count.get(lf) == 1 and changed_leaf_count.get(lf) == 1:
+            r = leaf_to_region[lf]
+            rec = {
+                "path": t_path,
+                "qualname": r["qualname"],
+                "start_line": r["start_line"],
+                "end_line": r["end_line"],
+                "intersection": 0,
+                "attribution": "fallback_qualname",
+                "fallback_kind": "unique_leaf",
+                "changed_qualname": qn,
+            }
+            hits[region_key(rec)] = rec
+    return list(hits.values())
+
+
 def attribute_commit(
     repo: str,
     commit: dict,
@@ -719,14 +845,17 @@ def attribute_commit(
                 preimage[ppath].add(h["old_start"])
     packs = build_t_parent_maps(repo, t_sha, parent, sorted(set(parent_paths)))
     hit_keys: dict[tuple, dict] = {}
+    files_with_span: set[str] = set()
     mapped_any = False
     unmapped_added_after = 0
     unmapped_other = 0
     no_span = 0
     mapped_to_noncandidate = 0
+    t_path_by_parent: dict[str, str | None] = {}
     for ppath, lines in preimage.items():
         pack = packs.get(ppath)
         t_path = t_path_for_parent_path(packs, ppath)
+        t_path_by_parent[ppath] = t_path
         t_lines: set[int] = set()
         for ln in lines:
             tln = map_parent_line(pack, ln)
@@ -749,9 +878,48 @@ def attribute_commit(
         if t_lines and not hits:
             no_span += 1
         for region in hits:
-            key = (region["path"], region["qualname"], region["start_line"], region["end_line"])
-            hit_keys[key] = region
-    regions = list(hit_keys.values())
+            rec = {
+                "path": region["path"],
+                "qualname": region["qualname"],
+                "start_line": region["start_line"],
+                "end_line": region["end_line"],
+                "intersection": sum(
+                    1 for ln in t_lines if region["start_line"] <= ln <= region["end_line"]
+                ),
+                "attribution": "span",
+                "fallback_kind": None,
+            }
+            key = region_key(rec)
+            prev = hit_keys.get(key)
+            if prev:
+                prev["intersection"] = max(prev["intersection"], rec["intersection"])
+            else:
+                hit_keys[key] = rec
+            files_with_span.add(ppath)
+
+    # Fallback only on Path A Python files with no line-mapped region.
+    fallback_applied = 0
+    for f in source_files:
+        ppath = f.get("old_path") or f.get("new_path")
+        if not ppath or ppath in files_with_span:
+            continue
+        t_path = t_path_by_parent.get(ppath)
+        if t_path is None:
+            t_path = resolve_path_at_t(repo, t_sha, parent, ppath)
+            t_path_by_parent[ppath] = t_path
+        if not t_path or not is_candidate_source(t_path):
+            continue
+        changed = changed_functions_in_file(repo, parent, sha, f)
+        matches = fallback_match_file(changed, t_path, regions_by_path.get(t_path, []))
+        for rec in matches:
+            key = region_key(rec)
+            if key not in hit_keys:
+                hit_keys[key] = rec
+                fallback_applied += 1
+
+    pre_cap = list(hit_keys.values())
+    kept, discarded = apply_region_cap(pre_cap, REGION_CAP)
+    regions = kept
     reasons_out = []
     if not regions:
         if unmapped_added_after and not mapped_any:
@@ -767,14 +935,21 @@ def attribute_commit(
     return {
         "sha": sha,
         "regions": regions,
+        "regions_before_cap": pre_cap,
+        "regions_capped_out": discarded,
         "unattributable": not regions,
         "reasons": reasons_out,
+        "fallback_regions": sum(1 for r in regions if r.get("attribution") == "fallback_qualname"),
+        "span_regions": sum(1 for r in regions if r.get("attribution") == "span"),
         "debug": {
             "mapped_any": mapped_any,
             "unmapped_added_after": unmapped_added_after,
             "unmapped_other": unmapped_other,
             "no_span": no_span,
             "mapped_to_noncandidate": mapped_to_noncandidate,
+            "fallback_applied": fallback_applied,
+            "n_before_cap": len(pre_cap),
+            "n_capped_out": len(discarded),
         },
     }
 
@@ -982,6 +1157,18 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             print(f"  attributing {i}/{len(post_a)}", flush=True)
         result = attribute_commit(repo_dir, commit, t_sha, regions_by_path)
         stats = diff_numstat(repo_dir, commit["sha"])
+        def slim_region(r):
+            return {
+                "path": r["path"],
+                "qualname": r["qualname"],
+                "start_line": r["start_line"],
+                "end_line": r["end_line"],
+                "intersection": r.get("intersection", 0),
+                "attribution": r.get("attribution", "span"),
+                "fallback_kind": r.get("fallback_kind"),
+                "changed_qualname": r.get("changed_qualname"),
+                "capped_out": r.get("capped_out", False),
+            }
         rec = {
             "sha": commit["sha"],
             "subject": commit["subject"][:200],
@@ -989,17 +1176,13 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             "issue_refs": commit["issue_refs"],
             "test_paths": commit["test_paths"],
             "diff": stats,
-            "regions": [
-                {
-                    "path": r["path"],
-                    "qualname": r["qualname"],
-                    "start_line": r["start_line"],
-                    "end_line": r["end_line"],
-                }
-                for r in result["regions"]
-            ],
+            "regions": [slim_region(r) for r in result["regions"]],
+            "regions_capped_out": [slim_region(r) for r in result.get("regions_capped_out") or []],
+            "n_regions_before_cap": result.get("debug", {}).get("n_before_cap", len(result["regions"])),
             "unattributable": result["unattributable"],
             "reasons": result["reasons"],
+            "fallback_regions": result.get("fallback_regions", 0),
+            "span_regions": result.get("span_regions", 0),
         }
         attr_records.append(rec)
         if result["unattributable"]:
@@ -1047,7 +1230,41 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
         for reason in rec["reasons"] or ["unattributable-other"]:
             reason_counts[reason] += 1
 
-    meets_floor = len(attributed) >= 15
+    fallback_commits = sum(1 for a in attributed if a.get("fallback_regions", 0) > 0)
+    fallback_only_commits = sum(
+        1 for a in attributed if a.get("fallback_regions", 0) > 0 and a.get("span_regions", 0) == 0
+    )
+    exact_pairs = 0
+    unique_leaf_pairs = 0
+    fallback_pairs = []
+    capped_commits = 0
+    capped_regions = 0
+    for a in attributed:
+        if a.get("regions_capped_out"):
+            capped_commits += 1
+            capped_regions += len(a["regions_capped_out"])
+        for r in a["regions"]:
+            if r.get("attribution") != "fallback_qualname":
+                continue
+            pair = {
+                "github_repo": github_repo,
+                "sha": a["sha"],
+                "subject": a["subject"],
+                "path": r["path"],
+                "qualname": r["qualname"],
+                "changed_qualname": r.get("changed_qualname"),
+                "fallback_kind": r.get("fallback_kind"),
+                "start_line": r["start_line"],
+                "end_line": r["end_line"],
+            }
+            fallback_pairs.append(pair)
+            if r.get("fallback_kind") == "exact":
+                exact_pairs += 1
+            elif r.get("fallback_kind") == "unique_leaf":
+                unique_leaf_pairs += 1
+
+    meets_floor_15 = len(attributed) >= 15
+    meets_floor = len(attributed) >= ATTRIBUTED_FLOOR
     return {
         "github_repo": github_repo,
         "role": "training",
@@ -1066,12 +1283,20 @@ def process_repo(github_repo: str, repo_dir: str, cut: dt.datetime) -> dict:
             "post_t_commits_that_change_tests": counters.get("post_t_changes_tests", 0),
             "candidate_verified_fixes_path_a": len(post_a),
             "attributed_to_pre_t_region": len(attributed),
+            "attributed_via_fallback_commits": fallback_commits,
+            "attributed_fallback_only_commits": fallback_only_commits,
+            "fallback_exact_pairs": exact_pairs,
+            "fallback_unique_leaf_pairs": unique_leaf_pairs,
+            "commits_with_regions_capped": capped_commits,
+            "regions_discarded_by_cap": capped_regions,
             "unattributable": len(unattributable),
             "unattributable_reasons": dict(reason_counts),
             "positive_regions": len(positive_keys),
             "pre_t_path_a_commits": len(pre_a),
-            "meets_15_attributed_floor": meets_floor,
+            "meets_15_attributed_floor": meets_floor_15,
+            "meets_10_attributed_floor": meets_floor,
         },
+        "fallback_pairs": fallback_pairs,
         "baseline_p_at_20": p_at_k,
         "random_seed_material": f"{RANDOM_SEED_PREFIX}|{github_repo}|{cut_iso}",
         "attributed": attributed,
@@ -1242,26 +1467,39 @@ def main(argv: list[str] | None = None) -> int:
         repo_dir = os.path.join(args.clones_dir, dirname)
         results.append(process_repo(github_repo, repo_dir, cut))
 
-    sample = pick_sample(results, args.sample_size)
+    sample = pick_sample(results, args.sample_size) if args.sample_out else []
+    slim_repos = []
+    for repo in results:
+        rec = dict(repo)
+        rec.pop("regions_compact", None)
+        slim_repos.append(rec)
     summary = {
         "schema_version": 1,
         "study": "E101",
-        "kind": "training-census-attribution-baselines",
+        "kind": "training-census-attribution-baselines-dr007",
         "scored_prospector": False,
         "evaluation_repos_inspected": False,
         "cut_t": cut.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "amendment": "DR-006",
+        "amendment": "DR-007",
         "outcome": "path_a_only",
         "k": 20,
-        "repos": results,
-        "verification_sample_seed": SAMPLE_SEED,
-        "verification_sample_ids": [
+        "retrieved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "retrieved_at_zone_note": "UTC; report in America/Vancouver (UTC-7)",
+        "script": "scripts/e101_training_census.py",
+        "note": (
+            "Training only, under DR-007 (floor 10; exact then unique-leaf "
+            "fallback; cap of 8). No prospector composite was scored or "
+            "tuned. Evaluation repositories were not cloned or inspected. "
+            "The original verification sample file was not regenerated."
+        ),
+        "repos": slim_repos,
+    }
+    if args.sample_out:
+        summary["verification_sample_seed"] = SAMPLE_SEED
+        summary["verification_sample_ids"] = [
             {"sample_id": s["sample_id"], "github_repo": s["github_repo"], "sha": s["sha"]}
             for s in sample
-        ],
-    }
-    # Write a slim copy? The regions_compact can be large (asdf, shapely).
-    # Keep it; it is needed for audit. Write as requested.
+        ]
     out_dir = os.path.dirname(os.path.abspath(args.json_out))
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -1281,7 +1519,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"{r['github_repo']:32} tests={c['post_t_commits_that_change_tests']:4} "
             f"pathA={c['candidate_verified_fixes_path_a']:3} attr={c['attributed_to_pre_t_region']:3} "
-            f"unattr={c['unattributable']:3} floor={c['meets_15_attributed_floor']} "
+            f"fb={c.get('attributed_via_fallback_commits', 0)}/{c.get('attributed_fallback_only_commits', 0)} "
+            f"unattr={c['unattributable']:3} floor10={c.get('meets_10_attributed_floor')} "
             f"P@20 {r['baseline_p_at_20']}",
             flush=True,
         )
