@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "study": "E101",
+  "kind": "training-feasibility-smoke",
+  "scored": false,
+  "evaluation_repos_inspected": false,
+  "retrieved_at": "2026-11-29T18:40:00-07:00",
+  "cut_t": "2024-01-01T00:00:00Z",
+  "script": "scripts/e101_count_verified_candidates.py",
+  "note": "Counts are post-T verified-candidate commits under the automated operational definition, before region attribution and independent verification. Not an official E101 result.",
+  "repos": [
+    {
+      "github_repo": "dateutil/dateutil",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "scored": false,
+      "head_at_smoke": "261e2913961865300032cf30df1d59f4f0ff6f1a",
+      "counts": {
+        "post_t_non_merge_commits": 143,
+        "post_t_bot_commits_skipped": 0,
+        "post_t_excluded": {
+          "docs-only": 18
+        },
+        "post_t_commits_that_change_tests": 62,
+        "path_a_fix_message_and_test_change": 16,
+        "path_b_closed_bug_issue_and_test_change": 0,
+        "verified_candidate_commits_union": 16,
+        "path_b_looked_up": true,
+        "issues_queried": 2
+      },
+      "union_sha_count": 16,
+      "union_shas": [
+        "1830fe487cea7d91ccdc3439c73fc47a422547da",
+        "1cc62828e10013b843193b9e1bd85dfe8bb2f902",
+        "208f5872937a3578058736708318b712aff29d6a",
+        "2283058cc0a0743efc2b5b835f4486c6ebcfc0f5",
+        "2642afacc33fb839c404b75b230fff58b79793f2",
+        "393c770c418401bde68bf3d457f1545f5aa11e34",
+        "4027074cdb110588651642c1a91cc9f9337dfa69",
+        "48823220a24b764899f11c3c26e10a0cf169de8c",
+        "5736ce71586479681cc3b7aba592d26c83a7a4dd",
+        "68994217fbe253835989e7c1e3eeef5c653088d1",
+        "6f1362220007b9d868638630043636e0f3285a3f",
+        "7afd204979d18b1c251d30a5660747f9d2951380",
+        "7b3a240108f55ae4ec41c3483d534e7cdd4aa694",
+        "950abb6d1602a87d590a6ce2d139517b96c7603b",
+        "99f6653c0152ee1f7f91b30d764a67d407407938",
+        "d23ff760f8448b51579016d96f39590018445724"
+      ],
+      "feature_sample_summary": {
+        "snapshot_sha": "0586f4afa26fc6799128d98d4f97a49c7d6ab314",
+        "source_py_files_at_t": 18,
+        "files_opened_for_sample": 18,
+        "regions_extracted_from_sample_files": 304,
+        "parse_or_empty_failures": 0,
+        "sample_file_churn_min": 5,
+        "sample_file_churn_median": 16,
+        "sample_file_churn_max": 189,
+        "sampled_paths": [
+          "src/dateutil/__init__.py",
+          "src/dateutil/_common.py",
+          "src/dateutil/easter.py",
+          "src/dateutil/parser/__init__.py",
+          "src/dateutil/parser/_parser.py"
+        ],
+        "note": "Sampled churn is file-level commit count before T, not the official region-span intersection feature. No model is scored."
+      }
+    },
+    {
+      "github_repo": "pyparsing/pyparsing",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "scored": false,
+      "head_at_smoke": "850e787a59e6fe6b23ce541e5e163fbff674f64f",
+      "counts": {
+        "post_t_non_merge_commits": 548,
+        "post_t_bot_commits_skipped": 4,
+        "post_t_excluded": {
+          "docs-only": 38,
+          "format-or-refactor-only": 1
+        },
+        "post_t_commits_that_change_tests": 146,
+        "path_a_fix_message_and_test_change": 39,
+        "path_b_closed_bug_issue_and_test_change": 0,
+        "verified_candidate_commits_union": 39,
+        "path_b_looked_up": true,
+        "issues_queried": 13
+      },
+      "union_sha_count": 39,
+      "union_shas": [
+        "0a2d906a3e6b9a30b6a0701588caec3937ff271f",
+        "0d3c2d7a28f1314a4d631eaf828119ae68f05524",
+        "13065174b69ff9b412795b1bc043d0acedfdf6d6",
+        "16f348651c167f7d557230ecbdf5a678c62e72aa",
+        "1e7d5bc43b740f56040ed564fac0a7ff56e8858a",
+        "21bd661008ad2e9bc3c803071488ae413b2f054a",
+        "24c5b1863d7977d5046bcee199cd274d6e055f09",
+        "274ed9840bfc841c7af0b937abbe24d4fb279b06",
+        "471801e30a4432a79535e8a3a21685dc19e934c5",
+        "4807d8cae84ec5b37edac64b88ee545d49bdb587",
+        "4dace945ce8cd7211c5d935b6d7be21c86cad8da",
+        "51560caba558d87349f4f497b82acef1de9ec8f8",
+        "5554fbfed81ccd8919075f23bc82ea8485014d6d",
+        "58a76583d3b86cfa53face35ef9e4d240f80af68",
+        "59b167db1ba364422e1505e8e112f8447764cd22",
+        "650e110750d69ec38662f50364ace912af285e93",
+        "65d503517d146f83ce3f2ef804ee9448e6a16957",
+        "683f428cbff45b4d5751abb9d78ee71039f00cb6",
+        "72a28067b050cae8a00882f8f514d371a867e657",
+        "73a8b553fb5fc50b3cb2e4b5b2b8652f8d997a29",
+        "7808f932421171c5f0fcfe02cd56ed0cf7103f3c",
+        "81178184bde2d7ee55d66b9b75aff6fec3213987",
+        "8c6ae45000650329e4731286bc2e32f7ec4245cf",
+        "8de05337485a2d7adf430fb78c0adcc6b306eeca",
+        "92f52e2c3b3ffb24215e966c0c349ca5678a7f86",
+        "99e8f248fe3c0ccf6c4f8b1b766032ce4dfc89db",
+        "9b728b8835aeef5974f0ee2be8df204b642ba008",
+        "9db5b514a015b04aaab37602e5c88f3ec496b8ca",
+        "a6ae98ba59b993d0b6d0475e7cb3b0a33c853f22",
+        "af7e1d0211a1e133a91c2ff5becc20fe0f94757f",
+        "b8fbf761b44313721ee477bf610546188d6cdb7d",
+        "c98332b9f0585acc0d34be51f753b71a25ae60ea",
+        "cd15b715182d2f8eb31ea1d511c3f755209ef35f",
+        "d0673488e389b36989f495d5006b78f0b9ff9527",
+        "e378aaf45c5fad96d69daac25f53ff7469cb2878",
+        "ec7dc522214fb10075685cdccbcd7249ea10ff84",
+        "efd56db4e59f36b1673ce0eb0823e3afaa9d1201",
+        "f39d8b395ae56ee519e88382b23275fa72b14ae4",
+        "f5bdb2deff92859e068937f2ae502136b38ad16f"
+      ],
+      "feature_sample_summary": {
+        "snapshot_sha": "2a1a8e8f4beee7fd120c3fdc1a48725b77e263c2",
+        "source_py_files_at_t": 13,
+        "files_opened_for_sample": 13,
+        "regions_extracted_from_sample_files": 810,
+        "parse_or_empty_failures": 0,
+        "sample_file_churn_min": 12,
+        "sample_file_churn_median": 18,
+        "sample_file_churn_max": 467,
+        "sampled_paths": [
+          "pyparsing/__init__.py",
+          "pyparsing/actions.py",
+          "pyparsing/common.py",
+          "pyparsing/core.py"
+        ],
+        "note": "Sampled churn is file-level commit count before T, not the official region-span intersection feature. No model is scored."
+      }
+    }
+  ]
+}

@@ -349,7 +349,8 @@ Delivered with this design:
   items on one or two **training** repositories only, and
   extracts a small sample of pre-T features there. No model is
   scored. Evaluation repositories are not cloned for outcomes
-  and are not scored.
+  and are not scored. Training-only counts:
+  [E101-smoke-training.md](E101-smoke-training.md).
 
 A later freeze decision is required before any official E101
 result.

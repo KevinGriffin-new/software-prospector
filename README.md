@@ -11,6 +11,7 @@ This repository holds the research charter, decision records, experiment protoco
 - [experiments/E001-historical-replay.md](experiments/E001-historical-replay.md) — first falsifiable experiment (series closed as a recorded negative)
 - [experiments/E101-real-repo-replay.md](experiments/E101-real-repo-replay.md) — real-repository replay (design and setup only; not frozen, evaluation repos unscored)
 - [experiments/E101-repo-candidates.md](experiments/E101-repo-candidates.md) — verified candidates and the training / evaluation split
+- [experiments/E101-smoke-training.md](experiments/E101-smoke-training.md) — training-only feasibility counts (not an official result; evaluation repos unscored)
 - [experiments/E001-fixture-generator-brief.md](experiments/E001-fixture-generator-brief.md) — brief for the synthetic history generator
 - [assumptions.md](assumptions.md) — assumptions to challenge
 - [negative-results/](negative-results/) — retained negative and null results

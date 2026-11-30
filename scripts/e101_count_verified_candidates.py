@@ -35,6 +35,8 @@ FIX_LIKE = re.compile(
 )
 ISSUE_REF = re.compile(
     r"\b(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)"
+    r"|\bissue\s+#(\d+)"
+    r"|\b[\w.-]+/[\w.-]+#(\d+)"
     r"|https://github\.com/[^/\s]+/[^/\s]+/issues/(\d+)",
     re.IGNORECASE,
 )
@@ -116,10 +118,24 @@ def is_doc_path(path: str) -> bool:
     return bool(DOC_PATH.search(path))
 
 
+NON_CANDIDATE_SOURCE = re.compile(
+    r"(^|/)(examples?|benchmarks?|asv_bench|ci|ci_tools|\.github|devtools|tools|scripts)(/|$)"
+    r"|(^|/)(setup\.py|versioneer\.py|conftest\.py|noxfile\.py)$",
+    re.IGNORECASE,
+)
+
+
+def is_candidate_source(path: str) -> bool:
+    if is_test_path(path) or is_doc_path(path) or NON_CANDIDATE_SOURCE.search(path):
+        return False
+    return path.endswith(".py")
+
+
 def issue_numbers(message: str) -> list[int]:
     found = []
     for match in ISSUE_REF.finditer(message):
         raw = match.group(1) or match.group(2)
+        raw = next((g for g in match.groups() if g), None)
         if raw:
             found.append(int(raw))
     return sorted(set(found))
@@ -231,7 +247,7 @@ def list_py_files(repo: str, treeish: str) -> list[str]:
     out = run_git(repo, ["ls-tree", "-r", "--name-only", treeish])
     files = []
     for path in out.splitlines():
-        if path.endswith(".py") and not is_test_path(path) and not is_doc_path(path):
+        if is_candidate_source(path):
             files.append(path)
     return files
 
@@ -262,22 +278,25 @@ def sample_pre_t_features(repo: str, cut: dt.datetime, sample_n: int) -> dict:
     # File-level pre-T churn as a coarse feasibility check (not the official region-span feature).
     cut_stamp = cut.strftime("%Y-%m-%d %H:%M:%S +0000")
     for region in sampled:
+        # --follow needs git log, not rev-list, and a single path.
         log = run_git(
             repo,
             [
-                "rev-list",
-                "--count",
+                "log",
+                "--follow",
+                "--format=%H",
                 "--before=" + cut_stamp,
                 "HEAD",
                 "--",
                 region["path"],
             ],
         )
-        region["pre_t_file_churn_commits"] = int(log.strip() or "0")
+        region["pre_t_file_churn_commits"] = len([ln for ln in log.splitlines() if ln.strip()])
         last = run_git(
             repo,
             [
                 "log",
+                "--follow",
                 "-1",
                 "--format=%cI",
                 "--before=" + cut_stamp,
