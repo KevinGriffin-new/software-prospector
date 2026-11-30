@@ -1,0 +1,4771 @@
+{
+  "schema_version": 1,
+  "study": "E101",
+  "kind": "training-census-attribution-baselines",
+  "scored_prospector": false,
+  "evaluation_repos_inspected": false,
+  "cut_t": "2024-01-01T00:00:00Z",
+  "amendment": "DR-006",
+  "outcome": "path_a_only",
+  "k": 20,
+  "retrieved_at": "2026-11-29T19:50:00-07:00",
+  "retrieved_at_zone_note": "America/Vancouver (box clock labelled MST, UTC-7). Snapshot SHAs are git object names, not local paths.",
+  "script": "scripts/e101_training_census.py",
+  "note": "Training only. No prospector composite was scored or tuned. Evaluation repositories were not cloned or inspected. Counts use the DR-006 Path A definition after the format/lint exclusion list. Attribution is a prototype (span intersection with follow + SequenceMatcher fallback). Unattributable fixes are retained with reasons.",
+  "repos": [
+    {
+      "github_repo": "pydata/bottleneck",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "20ff12f523022d915ef7e92e7656bb81f6b934fe",
+      "scored_prospector": false,
+      "commit_records_loaded": 1360,
+      "candidate_py_files_at_t": 11,
+      "native_files_at_t": 13,
+      "regions_at_t": 77,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 152,
+        "post_t_bot_commits_skipped": 35,
+        "post_t_excluded": {
+          "docs-only": 10,
+          "dependency-bump": 4,
+          "format-or-refactor-only": 7
+        },
+        "post_t_commits_that_change_tests": 14,
+        "candidate_verified_fixes_path_a": 5,
+        "attributed_to_pre_t_region": 0,
+        "unattributable": 5,
+        "unattributable_reasons": {
+          "no-non-test-python-source-hunks": 2,
+          "c-extension-or-native-hunks-only": 3
+        },
+        "positive_regions": 0,
+        "pre_t_path_a_commits": 38,
+        "meets_15_attributed_floor": false
+      },
+      "baseline_p_at_20": {
+        "random": 0.0,
+        "churn": 0.0,
+        "file_size": 0.0,
+        "recency": 0.0,
+        "last_modified_by_bugfix": 0.0
+      },
+      "random_seed_material": "e101-random-baseline|pydata/bottleneck|2024-01-01T00:00:00Z",
+      "attributed": [],
+      "unattributable": [
+        {
+          "sha": "a7acd3d2e0393d4b4ece6849150574fa4d660049",
+          "subject": "TST: budget for fixed per-window allocator noise in reducer leak test",
+          "committer_date": "2026-09-14T12:05:11+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "bottleneck/tests/memory_test.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 7,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "6bdf2992c96888c8afd9a4024c0b41b659fa6141",
+          "subject": "TST: add xfail tracemalloc regression for single-axis reducer error paths",
+          "committer_date": "2026-09-14T12:05:11+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "bottleneck/tests/memory_test.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 49,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "14d6c863729341cf58b7431b614ba794eeb61240",
+          "subject": "BUG: fix memory leaks in `rankdata` when called on non C-contiguous arrays",
+          "committer_date": "2026-03-31T10:15:58+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "bottleneck/tests/memory_test.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 20,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "b5239017ea96689b27eafb95460484f6cfec5676",
+          "subject": "BUG: fix replace on non-contiguous array views (#513)",
+          "committer_date": "2026-02-05T19:43:50+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "bottleneck/tests/nonreduce_test.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 34,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "7113aeec1ab762ac5d0f9493e16a59e9b4c12355",
+          "subject": "Fix move_mean to handle window=1 without floating-point errors (#488)",
+          "committer_date": "2026-02-05T19:05:42+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "bottleneck/tests/move_test.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 62,
+            "deletions": 19
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "pydata/numexpr",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "8376c9f104958e355f1481f747076706dda97975",
+      "scored_prospector": false,
+      "commit_records_loaded": 964,
+      "candidate_py_files_at_t": 17,
+      "native_files_at_t": 18,
+      "regions_at_t": 302,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 231,
+        "post_t_bot_commits_skipped": 13,
+        "post_t_excluded": {
+          "docs-only": 30,
+          "format-or-refactor-only": 1
+        },
+        "post_t_commits_that_change_tests": 49,
+        "candidate_verified_fixes_path_a": 16,
+        "attributed_to_pre_t_region": 3,
+        "unattributable": 13,
+        "unattributable_reasons": {
+          "no-non-test-python-source-hunks": 9,
+          "c-extension-or-native-hunks-only": 2,
+          "line-map-failed": 1,
+          "mapped-but-outside-function-span": 1
+        },
+        "positive_regions": 7,
+        "pre_t_path_a_commits": 41,
+        "meets_15_attributed_floor": false
+      },
+      "baseline_p_at_20": {
+        "random": 0.05,
+        "churn": 0.15,
+        "file_size": 0.25,
+        "recency": 0.3,
+        "last_modified_by_bugfix": 0.1
+      },
+      "random_seed_material": "e101-random-baseline|pydata/numexpr|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "0577f26eb59eccabf9a43f1aaf2c693048943532",
+          "subject": "Harden expression sanitization with AST validation",
+          "committer_date": "2026-07-27T16:53:55+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 254,
+            "deletions": 52
+          },
+          "regions": [
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "stringToExpression",
+              "start_line": 271,
+              "end_line": 316
+            },
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "precompile",
+              "start_line": 569,
+              "end_line": 620
+            },
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "NumExpr",
+              "start_line": 623,
+              "end_line": 644
+            },
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "getExprNames",
+              "start_line": 721,
+              "end_line": 736
+            },
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "validate",
+              "start_line": 783,
+              "end_line": 892
+            },
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "evaluate",
+              "start_line": 894,
+              "end_line": 976
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "f1487d4dc52f141e21eeeaff6fbbdc06755b65da",
+          "subject": "Fix boolean add/mult",
+          "committer_date": "2025-09-30T14:43:12+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 9,
+            "deletions": 0
+          },
+          "regions": [
+            {
+              "path": "numexpr/expressions.py",
+              "qualname": "OpNode.__init__",
+              "start_line": 513,
+              "end_line": 516
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "7d20bf6af9fa66adea275637ddf30b8b3f06a147",
+          "subject": "fix sanitizer forbid colon within quotes",
+          "committer_date": "2024-01-19T09:16:52+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 10,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "numexpr/necompiler.py",
+              "qualname": "stringToExpression",
+              "start_line": 271,
+              "end_line": 316
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "c657605cd1d61f3ee871d71595074513750f3dab",
+          "subject": "FIX: comment out refcount since Python optimizes refcounts. Keep the test for future reference purpose",
+          "committer_date": "2025-11-07T19:25:41+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 2,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "74149e71047482ea36fe651bea55f5bea37010f9",
+          "subject": "Fix numerical stability for tan/tanh",
+          "committer_date": "2025-09-30T15:27:24+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 40,
+            "deletions": 30
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "910a31c0b5d9199d2d18b70b728447b6fe2dbc34",
+          "subject": "fix typing errors in the tests",
+          "committer_date": "2025-09-24T23:33:16+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/__init__.py",
+            "numexpr/tests/conftest.py",
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 25,
+            "deletions": 5
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "9c1d5981accfec11666891eebb4418b8883c0057",
+          "subject": "Fix test",
+          "committer_date": "2025-09-24T13:10:46+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 4,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "4eab0e0c0acf0cb2115ad4bc43052f5c3783f817",
+          "subject": "Fix test",
+          "committer_date": "2025-09-23T15:50:56+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "544c8d017c3377e3afaa64bdffc1294d2b23c345",
+          "subject": "Fix test for stricter Windows",
+          "committer_date": "2025-09-23T15:41:41+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 2,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "9c328137a5a991c6d1c5e93d03b6cd4d377cf83b",
+          "subject": "Added complex->bool funcs and try to fix vml for boolean output funcs",
+          "committer_date": "2025-09-11T11:03:47+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 8,
+            "insertions": 184,
+            "deletions": 27
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "61e44f0cb2eb750b2aa97dc7c90d666e50eef566",
+          "subject": "Comment test_refcount out.  Fixes #511.",
+          "committer_date": "2025-06-09T10:35:07+02:00",
+          "issue_refs": [
+            511
+          ],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 3,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "b1a916c26c5b01ececbf2058f377f4643597c51e",
+          "subject": "fix imaginary evaluation 1.1e1j",
+          "committer_date": "2024-12-20T16:36:51+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 4,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "2c7bb85e117147570db5619ed299497a42af9f54",
+          "subject": "Fix test_max_threads_unset (Closes: #490)",
+          "committer_date": "2024-06-24T20:19:53+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "0b4d58fabb6db142ac90dc338eb05c01c6b315e2",
+          "subject": "Fix tests on nthreads detection (closes: #479)",
+          "committer_date": "2024-05-04T09:09:53+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 3,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "3bdab2af7c173502a870cdd691d6fb8f6c2ecb22",
+          "subject": "Revert the change for the test generator (will fix another day :-)",
+          "committer_date": "2024-01-26T13:43:29+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 5,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "e894e08371195e69e92c797f46a2aeafdbe8f9a7",
+          "subject": "Fix some warnings with modern pytest",
+          "committer_date": "2024-01-26T13:30:30+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "numexpr/tests/test_numexpr.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 18,
+            "deletions": 19
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "asdf-format/asdf",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "45b166188b58f8516f07f3f4c3399c0a10e61377",
+      "scored_prospector": false,
+      "commit_records_loaded": 3841,
+      "candidate_py_files_at_t": 90,
+      "native_files_at_t": 0,
+      "regions_at_t": 990,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 896,
+        "post_t_bot_commits_skipped": 17,
+        "post_t_excluded": {
+          "docs-only": 240,
+          "dependency-bump": 11
+        },
+        "post_t_commits_that_change_tests": 277,
+        "candidate_verified_fixes_path_a": 41,
+        "attributed_to_pre_t_region": 18,
+        "unattributable": 23,
+        "unattributable_reasons": {
+          "no-non-test-python-source-hunks": 15,
+          "changed-lines-introduced-after-T": 1,
+          "line-map-failed": 5,
+          "mapped-but-outside-function-span": 2
+        },
+        "positive_regions": 43,
+        "pre_t_path_a_commits": 217,
+        "meets_15_attributed_floor": true
+      },
+      "baseline_p_at_20": {
+        "random": 0.05,
+        "churn": 0.25,
+        "file_size": 0.05,
+        "recency": 0.15,
+        "last_modified_by_bugfix": 0.2
+      },
+      "random_seed_material": "e101-random-baseline|asdf-format/asdf|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "36533ce58c563a309dba666ba1d6b6b4992a5129",
+          "subject": "Merge pull request #2162 from sydduckworth/scipy-array-api-compat",
+          "committer_date": "2026-11-04T14:37:11-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_regtests/test_2161.py",
+            "asdf/_tests/conftest.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 75,
+            "deletions": 13
+          },
+          "regions": [
+            {
+              "path": "asdf/tags/core/ndarray.py",
+              "qualname": "NDArrayType.__getattr__",
+              "start_line": 379,
+              "end_line": 392
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "efa6c93fbe16d8b9104226e1e687ea92966f745f",
+          "subject": "Fixed more typing errors",
+          "committer_date": "2026-08-11T12:01:08-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/tags/core/tests/test_ndarray.py",
+            "asdf/_tests/test_config.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 79,
+            "deletions": 33
+          },
+          "regions": [
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.collect_info",
+              "start_line": 304,
+              "end_line": 326
+            },
+            {
+              "path": "asdf/tags/core/ndarray.py",
+              "qualname": "NDArrayType.__init__",
+              "start_line": 230,
+              "end_line": 252
+            },
+            {
+              "path": "asdf/tags/core/ndarray.py",
+              "qualname": "NDArrayType._make_array",
+              "start_line": 254,
+              "end_line": 297
+            },
+            {
+              "path": "asdf/tags/core/ndarray.py",
+              "qualname": "NDArrayType.__len__",
+              "start_line": 373,
+              "end_line": 377
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "c70100e7bb1e99e69a3c11953dcb655293b85241",
+          "subject": "Fixed test suite typing errors",
+          "committer_date": "2026-08-10T14:40:20-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/tags/core/tests/test_integer.py",
+            "asdf/_tests/test_config.py",
+            "asdf/_tests/test_extension.py",
+            "asdf/_tests/test_info.py",
+            "asdf/_tests/test_resource.py",
+            "asdf/_tests/test_serialization_context.py"
+          ],
+          "diff": {
+            "files": 10,
+            "insertions": 77,
+            "deletions": 49
+          },
+          "regions": [
+            {
+              "path": "asdf/extension/_manager.py",
+              "qualname": "get_cached_extension_manager",
+              "start_line": 193,
+              "end_line": 218
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceMappingProxy.package_name",
+              "start_line": 73,
+              "end_line": 82
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceMappingProxy.package_version",
+              "start_line": 85,
+              "end_line": 94
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceMappingProxy.class_name",
+              "start_line": 97,
+              "end_line": 105
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceManager.__init__",
+              "start_line": 137,
+              "end_line": 144
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceManager.__getitem__",
+              "start_line": 146,
+              "end_line": 155
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceManager.__len__",
+              "start_line": 157,
+              "end_line": 158
+            },
+            {
+              "path": "asdf/resource.py",
+              "qualname": "ResourceManager.__contains__",
+              "start_line": 163,
+              "end_line": 165
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "0c1fb579e01e9038b1b343a68ca86a241e1b08df",
+          "subject": "Fixed structured arrays with zero-length dimensions failing to roundtrip correctly.",
+          "committer_date": "2026-06-24T15:46:45-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/tags/core/tests/test_ndarray.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 26,
+            "deletions": 7
+          },
+          "regions": [
+            {
+              "path": "asdf/tags/core/ndarray.py",
+              "qualname": "inline_data_asarray",
+              "start_line": 150,
+              "end_line": 202
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "9b800a24528972342b775692a44ec1dbd19c299b",
+          "subject": "Fixed other location where untyped extensions are used.",
+          "committer_date": "2026-06-18T11:08:07-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_history.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 4,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "asdf/_asdf.py",
+              "qualname": "AsdfFile._update_extension_history",
+              "start_line": 411,
+              "end_line": 459
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "6314d6a03bc39796c1911c13ff64b24f0fe98bc9",
+          "subject": "Fixed ndarrays with zero-length dimensions failing to round-trip correctly.",
+          "committer_date": "2026-06-17T16:29:19-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/tags/core/tests/test_ndarray.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 40,
+            "deletions": 0
+          },
+          "regions": [
+            {
+              "path": "asdf/tags/core/ndarray.py",
+              "qualname": "NDArrayType.__init__",
+              "start_line": 230,
+              "end_line": 252
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "bfa0edb1112c02e1e466aedd7154f39a6f95c54b",
+          "subject": "Fixed file failing to load if extension history entries didn't contain a schema tag",
+          "committer_date": "2026-06-11T16:12:29-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_history.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 29,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "asdf/_asdf.py",
+              "qualname": "AsdfFile._check_extensions",
+              "start_line": 297,
+              "end_line": 360
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "71c7ce96efc9c370f1491df49c1a3f4b949abc7f",
+          "subject": "Fixed a few typing errors",
+          "committer_date": "2026-04-22T14:33:20-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_array_blocks.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 15,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "asdf/_compression.py",
+              "qualname": "Lz4Compressor.decompress",
+              "start_line": 79,
+              "end_line": 136
+            },
+            {
+              "path": "asdf/_compression.py",
+              "qualname": "compress",
+              "start_line": 282,
+              "end_line": 322
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "3fec9f129f11affca61ffe4c7460ba39c208b75b",
+          "subject": "Fixed checksum calculation to use compressed block contents.",
+          "committer_date": "2026-04-16T15:56:58-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_block/test_io.py",
+            "asdf/_tests/_block/test_reader.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 75,
+            "deletions": 41
+          },
+          "regions": [
+            {
+              "path": "asdf/_block/io.py",
+              "qualname": "calculate_block_checksum",
+              "start_line": 30,
+              "end_line": 37
+            },
+            {
+              "path": "asdf/_block/io.py",
+              "qualname": "read_block_data",
+              "start_line": 107,
+              "end_line": 163
+            },
+            {
+              "path": "asdf/_block/io.py",
+              "qualname": "read_block",
+              "start_line": 166,
+              "end_line": 235
+            },
+            {
+              "path": "asdf/_block/io.py",
+              "qualname": "read_block.callback",
+              "start_line": 218,
+              "end_line": 226
+            },
+            {
+              "path": "asdf/_block/io.py",
+              "qualname": "generate_write_header",
+              "start_line": 238,
+              "end_line": 325
+            },
+            {
+              "path": "asdf/_block/reader.py",
+              "qualname": "ReadBlock.load",
+              "start_line": 36,
+              "end_line": 55
+            },
+            {
+              "path": "asdf/_block/reader.py",
+              "qualname": "ReadBlock.data",
+              "start_line": 58,
+              "end_line": 86
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "19bada9a099bc36f2ecbdf4d2e37f0cd381f2a65",
+          "subject": "Fixed bug where missing/all-zero block checksums were treated as invalid when `validate_checksums` is enabled.",
+          "committer_date": "2026-04-15T14:56:27-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_block/test_reader.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 28,
+            "deletions": 10
+          },
+          "regions": [
+            {
+              "path": "asdf/_block/reader.py",
+              "qualname": "ReadBlock.data",
+              "start_line": 58,
+              "end_line": 86
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "3c1df70c1caea63f32a4ab3ebe448c8b710b198f",
+          "subject": "fix warn_on_failed_conversion for generator producing converters",
+          "committer_date": "2025-11-06T09:23:03-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_regtests/test_1948.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 46,
+            "deletions": 5
+          },
+          "regions": [
+            {
+              "path": "asdf/yamlutil.py",
+              "qualname": "tagged_tree_to_custom_tree",
+              "start_line": 306,
+              "end_line": 347
+            },
+            {
+              "path": "asdf/yamlutil.py",
+              "qualname": "tagged_tree_to_custom_tree._walker",
+              "start_line": 316,
+              "end_line": 337
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "bd2c611aa861032f09f19b20fac8e49df0de2f8f",
+          "subject": "Fix issue #1882: info not using custom extensions",
+          "committer_date": "2025-01-22T09:42:44-05:00",
+          "issue_refs": [
+            1882
+          ],
+          "test_paths": [
+            "asdf/_tests/test_info.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 283,
+            "deletions": 233
+          },
+          "regions": [
+            {
+              "path": "asdf/_asdf.py",
+              "qualname": "AsdfFile.schema_info",
+              "start_line": 1359,
+              "end_line": 1393
+            },
+            {
+              "path": "asdf/_asdf.py",
+              "qualname": "AsdfFile.info",
+              "start_line": 1395,
+              "end_line": 1434
+            },
+            {
+              "path": "asdf/_display.py",
+              "qualname": "render_tree",
+              "start_line": 34,
+              "end_line": 61
+            },
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "create_tree",
+              "start_line": 23,
+              "end_line": 54
+            },
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "collect_schema_info",
+              "start_line": 57,
+              "end_line": 105
+            },
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.__init__",
+              "start_line": 184,
+              "end_line": 193
+            },
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.from_root_node",
+              "start_line": 249,
+              "end_line": 302
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "ddff7e400096bef5d7cb78f9da04aec1870b085e",
+          "subject": "apply hotfix for schema info collection combiner handling",
+          "committer_date": "2024-12-23T17:11:24-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_info.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 113,
+            "deletions": 27
+          },
+          "regions": [
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.info",
+              "start_line": 216,
+              "end_line": 220
+            },
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.get_schema_for_property",
+              "start_line": 222,
+              "end_line": 232
+            },
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.set_schema_from_node",
+              "start_line": 239,
+              "end_line": 246
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "2daf3a469a9e903cc96b9f5a7a2b8afa670a6e06",
+          "subject": "add test for namedtuple converter, fix namedtuple handling in treeutil",
+          "committer_date": "2024-11-07T13:20:11-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_extension.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 34,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "asdf/treeutil.py",
+              "qualname": "walk_and_modify",
+              "start_line": 223,
+              "end_line": 418
+            },
+            {
+              "path": "asdf/treeutil.py",
+              "qualname": "walk_and_modify._handle_children",
+              "start_line": 365,
+              "end_line": 375
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "eba85e464e3764bc98232ff98a1b9b506da5c620",
+          "subject": "fix bug where a dict with an id causes contained refs to fail to resolve",
+          "committer_date": "2024-05-08T09:41:39-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_regtests/test_1715.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 33,
+            "deletions": 2
+          },
+          "regions": [
+            {
+              "path": "asdf/reference.py",
+              "qualname": "find_references",
+              "start_line": 109,
+              "end_line": 122
+            },
+            {
+              "path": "asdf/reference.py",
+              "qualname": "find_references.do_find",
+              "start_line": 115,
+              "end_line": 120
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "9afb97621bd569e3dfe006fcb680632e9582c492",
+          "subject": "fix __asdf_traverse__ for non-tagged object",
+          "committer_date": "2024-05-07T15:51:35-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_regtests/test_1738.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 41,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "asdf/_node_info.py",
+              "qualname": "NodeSchemaInfo.from_root_node",
+              "start_line": 249,
+              "end_line": 302
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "55560500455637f15d6cf6309a8fb507eb8bdf58",
+          "subject": "fix style",
+          "committer_date": "2024-03-25T09:20:59-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_schema.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 5,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "pytest_asdf/plugin.py",
+              "qualname": "AsdfSchemaExampleItem.runtest",
+              "start_line": 218,
+              "end_line": 262
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "32555c9844409cd63ca7c2f5b843a00a86c9812b",
+          "subject": "fix yaml.constructor.ConstructorError import",
+          "committer_date": "2024-02-27T08:01:38-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_yaml.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 28,
+            "deletions": 4
+          },
+          "regions": [
+            {
+              "path": "asdf/yamlutil.py",
+              "qualname": "AsdfLoader.construct_yaml_omap",
+              "start_line": 173,
+              "end_line": 204
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "185a33ed372116f9934d8c1947d16619e54e2829",
+          "subject": "fix incorrect number of blocks in test",
+          "committer_date": "2026-10-14T16:45:03-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_generic_io.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "dd90c1e7680438ba7e1cd2deadbf6e0dcf19f066",
+          "subject": "Fixed `AsdfFile.copy` not working with `lazy_tree=True`",
+          "committer_date": "2026-09-04T12:46:48-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_lazy_nodes.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 12,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "changed-lines-introduced-after-T"
+          ]
+        },
+        {
+          "sha": "0e7f34aa42f18f0b1767f22692a4044dbdec61f9",
+          "subject": "Fix new typing errors",
+          "committer_date": "2026-09-01T13:55:26-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_block/test_writer.py",
+            "asdf/_tests/core/tests/test_integration.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 4,
+            "deletions": 3
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "fab9e4f0d794eaf3f680275e9d9b0d73db19c7b7",
+          "subject": "Fixed implicit imports in `test_lazy_nodes.py`",
+          "committer_date": "2026-08-26T10:29:27-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_lazy_nodes.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 4,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "08025b7efe229950abe4976596bfbe991a60620f",
+          "subject": "Fixed typing in tests",
+          "committer_date": "2026-06-22T13:55:44-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_lazy_nodes.py",
+            "asdf/_tests/test_yaml.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 4,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "48cfe5022163bc9d13658afcb10941ef9d491f4a",
+          "subject": "Fixed compatibility with `oldestdeps` test environment",
+          "committer_date": "2026-06-12T16:21:00-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_history.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "4b240028bf2b0b35a48b4dcd33364f423c4e359c",
+          "subject": "fix add_history_entry validation to ignore custom schema",
+          "committer_date": "2026-05-13T10:16:20-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_history.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 16,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "2978018319a9197aae37670ceca3463b2fa5236e",
+          "subject": "Updated tests to fix typing errors",
+          "committer_date": "2026-05-12T14:39:22-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_block/test_callback.py",
+            "asdf/_tests/_block/test_external.py",
+            "asdf/_tests/_block/test_writer.py",
+            "asdf/_tests/test_array_blocks.py",
+            "asdf/_tests/test_compression.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 19,
+            "deletions": 6
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "4076a18192f107407272002c78804cf1fb0eca4f",
+          "subject": "Fixed warning logic",
+          "committer_date": "2026-04-10T15:27:33-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_block/test_io.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 31,
+            "deletions": 6
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "9de0635c3d22074188ebd16a9a19bc3c5afaa4da",
+          "subject": "fix tag validation",
+          "committer_date": "2026-03-11T12:59:17-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_history.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 3,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "7ed42c0a0c2acb1649d8509eb68966867aedab96",
+          "subject": "fix ambiguous raise matches",
+          "committer_date": "2025-09-19T14:24:20-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/_block/test_io.py",
+            "asdf/_tests/_block/test_options.py",
+            "asdf/_tests/_block/test_reader.py",
+            "asdf/_tests/_regtests/test_1539.py",
+            "asdf/_tests/test_extension.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 13,
+            "deletions": 14
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "ae76b48618ba2365e12c948d5f22c1c8bd4344d2",
+          "subject": "fix style",
+          "committer_date": "2025-07-25T10:12:29-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "benchmarks/test_asdf.py",
+            "benchmarks/test_schema.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 3,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "9b1a758bc91ada006a4ef2abec9306277f1b431e",
+          "subject": "fix diff handling of int keys",
+          "committer_date": "2025-07-22T12:08:18-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/commands/test_diff.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 14,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "08e7efd4f87e24d28d3fa8c98ccf2f4b8e70b50b",
+          "subject": "fix deepcopy of lazy tree",
+          "committer_date": "2025-05-20T08:59:38-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_lazy_nodes.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 40,
+            "deletions": 8
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "95fd142068f86bd2a1bd866b6b405f5e1447e744",
+          "subject": "fix test after rebase",
+          "committer_date": "2024-11-18T12:18:26-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_yaml.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "6f35547e9a547b2e0535304fa12afb1524b4d8ce",
+          "subject": "fix call to yaml_to_asdf after rebase",
+          "committer_date": "2024-11-18T12:18:26-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_schema.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "e69a70572809ad66d74446df1d6bb06785162a41",
+          "subject": "fix tests to use new default",
+          "committer_date": "2024-11-08T10:07:15-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/tags/core/tests/test_ndarray.py",
+            "asdf/_tests/test_api.py",
+            "asdf/_tests/test_array_blocks.py",
+            "asdf/_tests/test_generic_io.py",
+            "asdf/_tests/test_reference.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 16,
+            "deletions": 12
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "35f4c7625f9c79efa53b75f09b5b6dee014c0d99",
+          "subject": "fix default arguments",
+          "committer_date": "2024-08-12T09:09:41-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_array_blocks.py",
+            "asdf/_tests/test_deprecated.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 8,
+            "deletions": 7
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "006e6df2449f5a8779bc1ed01304588e0f9769d7",
+          "subject": "fixes after rebase",
+          "committer_date": "2024-07-11T15:21:44-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_yaml.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 4,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "741e84d082197dac10f136f71d0f53041bf45678",
+          "subject": "fix rebase error",
+          "committer_date": "2024-05-10T17:20:03-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_deprecated.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 0,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "8b637be21cd8e3a76dc6135733fcc5703b312ad5",
+          "subject": "fix test after rebase",
+          "committer_date": "2024-05-07T12:55:13-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_yaml.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "8495af9c818727fc3fb6722305d704aa394e03aa",
+          "subject": "fix new test that used helpers",
+          "committer_date": "2024-05-07T12:53:56-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_yaml.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 2,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "b3ad7ba8a827c0decb4be41da505fc6f715c0edc",
+          "subject": "fix test for windows",
+          "committer_date": "2024-02-27T08:40:01-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "asdf/_tests/test_info.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 4,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "pyparsing/pyparsing",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "2a1a8e8f4beee7fd120c3fdc1a48725b77e263c2",
+      "scored_prospector": false,
+      "commit_records_loaded": 1676,
+      "candidate_py_files_at_t": 13,
+      "native_files_at_t": 1,
+      "regions_at_t": 810,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 548,
+        "post_t_bot_commits_skipped": 4,
+        "post_t_excluded": {
+          "docs-only": 38,
+          "format-or-refactor-only": 1
+        },
+        "post_t_commits_that_change_tests": 146,
+        "candidate_verified_fixes_path_a": 39,
+        "attributed_to_pre_t_region": 21,
+        "unattributable": 18,
+        "unattributable_reasons": {
+          "no-non-test-python-source-hunks": 10,
+          "line-map-failed": 6,
+          "mapped-but-outside-function-span": 2
+        },
+        "positive_regions": 37,
+        "pre_t_path_a_commits": 71,
+        "meets_15_attributed_floor": true
+      },
+      "baseline_p_at_20": {
+        "random": 0.0,
+        "churn": 0.05,
+        "file_size": 0.0,
+        "recency": 0.2,
+        "last_modified_by_bugfix": 0.0
+      },
+      "random_seed_material": "e101-random-baseline|pyparsing/pyparsing|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "1e7d5bc43b740f56040ed564fac0a7ff56e8858a",
+          "subject": "Fix exponential backtracking in quoted string regexes (#725)",
+          "committer_date": "2026-11-23T08:11:43-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 46,
+            "deletions": 14
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "QuotedString.__init__",
+              "start_line": 3168,
+              "end_line": 3287
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "65d503517d146f83ce3f2ef804ee9448e6a16957",
+          "subject": "When a parse action returns a non-ParseResults, non-list value (e.g. a tuple, set, or defaultdict), the named result was being set to only the first element (tokens[0]) instead of the full return valu",
+          "committer_date": "2026-08-19T23:05:25-05:00",
+          "issue_refs": [
+            401
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 67,
+            "deletions": 14
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParserElement._parseNoCache",
+              "start_line": 810,
+              "end_line": 910
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "efd56db4e59f36b1673ce0eb0823e3afaa9d1201",
+          "subject": "Fix match_previous_expr to match nested and repeated expressions (#653)",
+          "committer_date": "2026-08-17T23:25:14-05:00",
+          "issue_refs": [
+            560
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 115,
+            "deletions": 8
+          },
+          "regions": [
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr",
+              "start_line": 115,
+              "end_line": 148
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr.copy_token_to_repeater",
+              "start_line": 134,
+              "end_line": 144
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr.copy_token_to_repeater.must_match_these_tokens",
+              "start_line": 137,
+              "end_line": 142
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "51560caba558d87349f4f497b82acef1de9ec8f8",
+          "subject": "Fix RecursionError for bounded repetition with large upper bound (issue #332) (#652)",
+          "committer_date": "2026-08-12T00:31:05-05:00",
+          "issue_refs": [
+            332
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 144,
+            "deletions": 11
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParserElement.__mul__",
+              "start_line": 1487,
+              "end_line": 1565
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParserElement.__mul__.makeOptionalList",
+              "start_line": 1547,
+              "end_line": 1551
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "_MultipleMatch.__init__",
+              "start_line": 4901,
+              "end_line": 4914
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "_MultipleMatch.parseImpl",
+              "start_line": 4922,
+              "end_line": 4948
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ZeroOrMore.__init__",
+              "start_line": 5019,
+              "end_line": 5027
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "a6ae98ba59b993d0b6d0475e7cb3b0a33c853f22",
+          "subject": "Fix Dict returning an empty nested ParseResults.as_dict() as [] instead of {}; remove vestigial ParseResults._modal attribute; fix incidental bug when Dict tries to create a dict with a ParseResults v",
+          "committer_date": "2026-08-09T16:51:44-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 70,
+            "deletions": 8
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "Dict.postParse",
+              "start_line": 5753,
+              "end_line": 5790
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.__new__",
+              "start_line": 148,
+              "end_line": 167
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.__init__",
+              "start_line": 171,
+              "end_line": 208
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.as_dict",
+              "start_line": 525,
+              "end_line": 552
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.as_dict.to_item",
+              "start_line": 546,
+              "end_line": 550
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.__getstate__",
+              "start_line": 751,
+              "end_line": 760
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.__setstate__",
+              "start_line": 762,
+              "end_line": 765
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "59b167db1ba364422e1505e8e112f8447764cd22",
+          "subject": "Preserve whitespace in QuotedString multi-char delimiters (fixes #492)",
+          "committer_date": "2026-07-25T17:56:54+05:30",
+          "issue_refs": [
+            492
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 40,
+            "deletions": 7
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "QuotedString.__init__",
+              "start_line": 3168,
+              "end_line": 3287
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "92f52e2c3b3ffb24215e966c0c349ca5678a7f86",
+          "subject": "fix: deepcopy results names referencing nested ParseResults",
+          "committer_date": "2026-07-14T22:19:44-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 64,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.deepcopy",
+              "start_line": 568,
+              "end_line": 587
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "16f348651c167f7d557230ecbdf5a678c62e72aa",
+          "subject": "fix: ParseResults.__add__ and __radd__ arithmetic contract violations",
+          "committer_date": "2026-06-30T03:10:16-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 69,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.__radd__",
+              "start_line": 471,
+              "end_line": 477
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "0a2d906a3e6b9a30b6a0701588caec3937ff271f",
+          "subject": "Fix Located capturing leading whitespace in its location (#621)",
+          "committer_date": "2026-06-21T13:44:38-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 55,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "Located.parseImpl",
+              "start_line": 4843,
+              "end_line": 4854
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "99e8f248fe3c0ccf6c4f8b1b766032ce4dfc89db",
+          "subject": "Better tests for match_previous_expr(); revert match_previous_expr, fix using smaller change",
+          "committer_date": "2026-04-09T12:45:20-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 75,
+            "deletions": 105
+          },
+          "regions": [
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr",
+              "start_line": 115,
+              "end_line": 148
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr.copy_token_to_repeater",
+              "start_line": 134,
+              "end_line": 144
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "d0673488e389b36989f495d5006b78f0b9ff9527",
+          "subject": "fix issue #633",
+          "committer_date": "2026-04-09T12:08:35-05:00",
+          "issue_refs": [
+            633
+          ],
+          "test_paths": [
+            "tests/test_issue_633.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 28,
+            "deletions": 2
+          },
+          "regions": [
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr",
+              "start_line": 115,
+              "end_line": 148
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "match_previous_expr.copy_token_to_repeater",
+              "start_line": 134,
+              "end_line": 144
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "4dace945ce8cd7211c5d935b6d7be21c86cad8da",
+          "subject": "Fixed bug in nested_expr introduced in 3.2.2, fixes #600",
+          "committer_date": "2025-03-24T20:39:35-05:00",
+          "issue_refs": [
+            600
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 50,
+            "deletions": 12
+          },
+          "regions": [
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "nested_expr",
+              "start_line": 412,
+              "end_line": 540
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "make_html_tags",
+              "start_line": 601,
+              "end_line": 625
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "make_xml_tags",
+              "start_line": 628,
+              "end_line": 636
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "274ed9840bfc841c7af0b937abbe24d4fb279b06",
+          "subject": "Fix one_of to use re.escape when merging strings into a regular expression",
+          "committer_date": "2025-03-21T01:31:19-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 11,
+            "deletions": 4
+          },
+          "regions": [
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "one_of",
+              "start_line": 151,
+              "end_line": 274
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "8de05337485a2d7adf430fb78c0adcc6b306eeca",
+          "subject": "Fix exception messages for MatchFirst and Or expressions - fixes Issue #592",
+          "committer_date": "2025-01-04T19:24:52-06:00",
+          "issue_refs": [
+            592
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 28,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "Or.parseImpl",
+              "start_line": 4076,
+              "end_line": 4157
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "MatchFirst.parseImpl",
+              "start_line": 4235,
+              "end_line": 4264
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "471801e30a4432a79535e8a3a21685dc19e934c5",
+          "subject": "Fixed cacheing bug in diagram generation; modified names for inner elements of infix_notation expressions",
+          "committer_date": "2024-12-30T08:25:13-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_diagram.py",
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 28,
+            "deletions": 29
+          },
+          "regions": [
+            {
+              "path": "pyparsing/diagram/__init__.py",
+              "qualname": "_to_diagram_element",
+              "start_line": 452,
+              "end_line": 656
+            },
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "infix_notation",
+              "start_line": 682,
+              "end_line": 856
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "0d3c2d7a28f1314a4d631eaf828119ae68f05524",
+          "subject": "Fix minor internal bug in one_of building regex when all choices are single characters and there are duplicates; updated unit tests",
+          "committer_date": "2024-10-10T09:29:36-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 61,
+            "deletions": 25
+          },
+          "regions": [
+            {
+              "path": "pyparsing/helpers.py",
+              "qualname": "one_of",
+              "start_line": 151,
+              "end_line": 274
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "ec7dc522214fb10075685cdccbcd7249ea10ff84",
+          "subject": "fixed bug in transform_string where whitespace in the input string was not fully preserved in the output string",
+          "committer_date": "2024-09-23T17:25:43-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 107,
+            "deletions": 4
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParserElement.scan_string",
+              "start_line": 1205,
+              "end_line": 1294
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParserElement.transform_string",
+              "start_line": 1296,
+              "end_line": 1344
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParserElement.search_string",
+              "start_line": 1346,
+              "end_line": 1384
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "13065174b69ff9b412795b1bc043d0acedfdf6d6",
+          "subject": "fix off-by-one error in LRUMemo; code simplification and comments in _collapse_string_to_ranges; redo _flatten to remove recursion; add unit tests for util.py functions",
+          "committer_date": "2024-09-22T15:13:21-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_util.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 162,
+            "deletions": 9
+          },
+          "regions": [
+            {
+              "path": "pyparsing/util.py",
+              "qualname": "_collapse_string_to_ranges",
+              "start_line": 186,
+              "end_line": 227
+            },
+            {
+              "path": "pyparsing/util.py",
+              "qualname": "_flatten",
+              "start_line": 230,
+              "end_line": 237
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "af7e1d0211a1e133a91c2ff5becc20fe0f94757f",
+          "subject": "fix overwrite of specific exception message by generic exception message",
+          "committer_date": "2024-08-30T23:03:57-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 49,
+            "deletions": 7
+          },
+          "regions": [
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "ParseElementEnhance.parseImpl",
+              "start_line": 4505,
+              "end_line": 4514
+            },
+            {
+              "path": "pyparsing/core.py",
+              "qualname": "PrecededBy.parseImpl",
+              "start_line": 4788,
+              "end_line": 4812
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "72a28067b050cae8a00882f8f514d371a867e657",
+          "subject": "Fixed bug in ParseResults.deepcopy()",
+          "committer_date": "2024-07-02T02:06:46-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 20,
+            "deletions": 9
+          },
+          "regions": [
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.deepcopy",
+              "start_line": 568,
+              "end_line": 587
+            },
+            {
+              "path": "pyparsing/results.py",
+              "qualname": "ParseResults.get_name",
+              "start_line": 589,
+              "end_line": 635
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "f39d8b395ae56ee519e88382b23275fa72b14ae4",
+          "subject": "Fix replaced_by_pep8 calls when wrapping staticmethods (Issue #548)",
+          "committer_date": "2024-03-09T09:40:58-06:00",
+          "issue_refs": [
+            548
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 10,
+            "insertions": 71,
+            "deletions": 36
+          },
+          "regions": [
+            {
+              "path": "pyparsing/util.py",
+              "qualname": "replaced_by_pep8",
+              "start_line": 240,
+              "end_line": 277
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "683f428cbff45b4d5751abb9d78ee71039f00cb6",
+          "subject": "fix: QuotedString octal, \\x and \\u escape translation broken by f-string bug (#684)",
+          "committer_date": "2026-11-23T08:19:21-06:00",
+          "issue_refs": [
+            679
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 26,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "cd15b715182d2f8eb31ea1d511c3f755209ef35f",
+          "subject": "Fix QuotedString octal, hex, and \\\\u escape translation (#696)",
+          "committer_date": "2026-11-23T08:14:28-06:00",
+          "issue_refs": [
+            679
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 28,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "9b728b8835aeef5974f0ee2be8df204b642ba008",
+          "subject": "fix: revert unrelated as_datetime formatting changes",
+          "committer_date": "2026-07-04T16:01:40-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 44,
+            "deletions": 23
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "e378aaf45c5fad96d69daac25f53ff7469cb2878",
+          "subject": "fix: as_datetime passes ParseResults instead of input string to ParseException",
+          "committer_date": "2026-07-04T16:01:40-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 45,
+            "deletions": 45
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "73a8b553fb5fc50b3cb2e4b5b2b8652f8d997a29",
+          "subject": "Fix as_datetime mis-scaling fractional seconds into microsecond field",
+          "committer_date": "2026-06-21T14:42:49-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 33,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "21bd661008ad2e9bc3c803071488ae413b2f054a",
+          "subject": "Pare back comments on the Located whitespace fix",
+          "committer_date": "2026-06-21T13:44:38-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 14,
+            "deletions": 22
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "650e110750d69ec38662f50364ace912af285e93",
+          "subject": "Use _op_map to do operator symbol to operator function mapping, gets rid of several if-elif statements; fix use of bool_expr as a comprehensive infix notation expression",
+          "committer_date": "2025-11-23T12:43:46-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "examples/tiny/tests/test_tiny_ast_nodes.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 123,
+            "deletions": 37
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "c98332b9f0585acc0d34be51f753b71a25ae60ea",
+          "subject": "Fix semicolon handling in TINY parser; add overall grammar tests; add TINY tests to tox.ini",
+          "committer_date": "2025-11-22T16:45:11-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "examples/tiny/tests/test_tiny.py",
+            "examples/tiny/tests/test_tiny_grammar.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 125,
+            "deletions": 11
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "9db5b514a015b04aaab37602e5c88f3ec496b8ca",
+          "subject": "Fix semicolon handling in TINY parser; add overall grammar tests; add TINY tests to tox.ini",
+          "committer_date": "2025-11-22T03:38:28-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "examples/tiny/tests/test_tiny.py",
+            "examples/tiny/tests/test_tiny_grammar.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 125,
+            "deletions": 11
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "f5bdb2deff92859e068937f2ae502136b38ad16f",
+          "subject": "Issue #618 - fix reference to re_match attribute in copy of Word object to first check with hasattr",
+          "committer_date": "2025-09-16T18:28:40-05:00",
+          "issue_refs": [
+            618
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 20,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "5554fbfed81ccd8919075f23bc82ea8485014d6d",
+          "subject": "Fixed bug when copying a Word expr, that the reported exception message still used the original expression's name, not one set on the copy. Fixes #612.",
+          "committer_date": "2025-07-19T13:21:40-05:00",
+          "issue_refs": [
+            612
+          ],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 34,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "4807d8cae84ec5b37edac64b88ee545d49bdb587",
+          "subject": "Add PEP8 argument names to cvt_pyparsing_pep8_names.py; add regression test",
+          "committer_date": "2025-03-08T10:02:14-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_pep8_converter.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 649,
+            "deletions": 6
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "81178184bde2d7ee55d66b9b75aff6fec3213987",
+          "subject": "Fixed change in ebnf.py to make it compatible with unit tests; redo missing defintion detection and assert message",
+          "committer_date": "2025-01-24T00:50:03-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 42,
+            "deletions": 23
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "24c5b1863d7977d5046bcee199cd274d6e055f09",
+          "subject": "Fix unit test bug that did not restore pyparsing state after changing default whitespace characters",
+          "committer_date": "2025-01-08T23:04:18-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 2,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "8c6ae45000650329e4731286bc2e32f7ec4245cf",
+          "subject": "Replicate fix in cpp_style_comment to c_style_comment; tighten up test cases",
+          "committer_date": "2024-11-18T04:49:15-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 107,
+            "deletions": 39
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "7808f932421171c5f0fcfe02cd56ed0cf7103f3c",
+          "subject": "Fix detection of free threaded Python and JIT enabled in unit tests",
+          "committer_date": "2024-10-20T01:59:28-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_unit.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 24,
+            "deletions": 5
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "b8fbf761b44313721ee477bf610546188d6cdb7d",
+          "subject": "Fix test_examples.py reference to roman_numerals",
+          "committer_date": "2024-05-13T04:27:40-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_examples.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "58a76583d3b86cfa53face35ef9e4d240f80af68",
+          "subject": "Fix termination term in email parser regex",
+          "committer_date": "2024-02-12T19:13:29-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_examples.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 48,
+            "deletions": 48
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "shapely/shapely",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "9c852a664c7b545cc3d914b6c1c2b4b215fcd4d1",
+      "scored_prospector": false,
+      "commit_records_loaded": 2225,
+      "candidate_py_files_at_t": 42,
+      "native_files_at_t": 21,
+      "regions_at_t": 404,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 315,
+        "post_t_bot_commits_skipped": 59,
+        "post_t_excluded": {
+          "docs-only": 21,
+          "dependency-bump": 2,
+          "format-or-refactor-only": 1
+        },
+        "post_t_commits_that_change_tests": 119,
+        "candidate_verified_fixes_path_a": 20,
+        "attributed_to_pre_t_region": 11,
+        "unattributable": 9,
+        "unattributable_reasons": {
+          "c-extension-or-native-hunks-only": 6,
+          "no-non-test-python-source-hunks": 3
+        },
+        "positive_regions": 23,
+        "pre_t_path_a_commits": 141,
+        "meets_15_attributed_floor": false
+      },
+      "baseline_p_at_20": {
+        "random": 0.05,
+        "churn": 0.05,
+        "file_size": 0.05,
+        "recency": 0.05,
+        "last_modified_by_bugfix": 0.0
+      },
+      "random_seed_material": "e101-random-baseline|shapely/shapely|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "2590a0c8b4bb63ed5a1acc25ed691e6ce707f6aa",
+          "subject": "BUG: fix empty / non-array cases for transform (#2523)",
+          "committer_date": "2026-10-05T11:04:26+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "src/shapely/tests/test_coordinates.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 40,
+            "deletions": 18
+          },
+          "regions": [
+            {
+              "path": "shapely/coordinates.py",
+              "qualname": "transform",
+              "start_line": 11,
+              "end_line": 129
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "c847bb7a1312d72044dd7a4fd2af606b363547c8",
+          "subject": "fix: Forward **kwargs in line_interpolate_point and line_locate_point (#2480)",
+          "committer_date": "2026-10-02T12:53:00+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "src/shapely/tests/test_linear.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 28,
+            "deletions": 4
+          },
+          "regions": [
+            {
+              "path": "shapely/linear.py",
+              "qualname": "line_interpolate_point",
+              "start_line": 15,
+              "end_line": 51
+            },
+            {
+              "path": "shapely/linear.py",
+              "qualname": "line_locate_point",
+              "start_line": 55,
+              "end_line": 88
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "77b0ec271826c3e4fa804d091122d45359902cc4",
+          "subject": "fix: Make Polygon.from_bounds return a counterclockwise ring (matching box) (#2442)",
+          "committer_date": "2026-06-13T20:25:44+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_polygon.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 17,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "shapely/geometry/polygon.py",
+              "qualname": "Polygon.from_bounds",
+              "start_line": 334,
+              "end_line": 336
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "7d39785e7a651f8a5fdbd8444909808ef77e69e6",
+          "subject": "FIX: allow .coords to include M coordinates if present (#2238)",
+          "committer_date": "2025-02-25T11:53:02+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_coords.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 39,
+            "deletions": 7
+          },
+          "regions": [
+            {
+              "path": "shapely/geometry/base.py",
+              "qualname": "BaseGeometry.coords",
+              "start_line": 221,
+              "end_line": 224
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "2682b22f3f2680e53e74d78f349d92c4afb1f721",
+          "subject": "BUG: fix GeometryCollection construction from numpy array of geoms (#2226)",
+          "committer_date": "2025-02-17T08:21:07+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_collection.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 12,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "shapely/geometry/collection.py",
+              "qualname": "GeometryCollection.__new__",
+              "start_line": 36,
+              "end_line": 48
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "21a770993341eff413e8404db5f96d80ef0830eb",
+          "subject": "FIX: mapping of empty point (#2120)",
+          "committer_date": "2024-09-20T14:21:12+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_point.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 5,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "shapely/geometry/point.py",
+              "qualname": "Point.__geo_interface__",
+              "start_line": 103,
+              "end_line": 104
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "e59c37899353c137bb35185266d702869e787861",
+          "subject": "ENH: add option `on invalid=\"fix\"` to `from wkb` and `from wkt` (#2094)",
+          "committer_date": "2024-09-07T20:27:02+12:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 178,
+            "deletions": 81
+          },
+          "regions": [
+            {
+              "path": "shapely/io.py",
+              "qualname": "from_wkt",
+              "start_line": 253,
+              "end_line": 282
+            },
+            {
+              "path": "shapely/io.py",
+              "qualname": "from_wkb",
+              "start_line": 285,
+              "end_line": 320
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "1b15cc7dd0fc0ac78db393f027b83825c62dc2da",
+          "subject": "BUG: fix base geometry \"project\" to return Python float (#2093)",
+          "committer_date": "2024-07-25T09:31:43+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_geometry_base.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 44,
+            "deletions": 5
+          },
+          "regions": [
+            {
+              "path": "shapely/geometry/base.py",
+              "qualname": "BaseGeometry.line_locate_point",
+              "start_line": 822,
+              "end_line": 831
+            },
+            {
+              "path": "shapely/geometry/base.py",
+              "qualname": "BaseGeometry.project",
+              "start_line": 833,
+              "end_line": 842
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "8200a8c1498dcf81312fce9d297d55489a177467",
+          "subject": "BUG: fix Point x/y/z/m attribtues to return Python floats (#2074)",
+          "committer_date": "2024-07-08T09:42:14+12:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_point.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 7,
+            "deletions": 4
+          },
+          "regions": [
+            {
+              "path": "shapely/geometry/point.py",
+              "qualname": "Point.x",
+              "start_line": 86,
+              "end_line": 88
+            },
+            {
+              "path": "shapely/geometry/point.py",
+              "qualname": "Point.y",
+              "start_line": 91,
+              "end_line": 93
+            },
+            {
+              "path": "shapely/geometry/point.py",
+              "qualname": "Point.z",
+              "start_line": 96,
+              "end_line": 100
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "5ad2a752d50490c46bf2d5048ec227e5295d3123",
+          "subject": "Fix a number of minor typos (#2040)",
+          "committer_date": "2024-04-17T13:57:22+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/geometry/test_format.py",
+            "shapely/tests/test_geometry.py",
+            "shapely/tests/test_linear.py",
+            "shapely/tests/test_predicates.py",
+            "shapely/tests/test_set_operations.py"
+          ],
+          "diff": {
+            "files": 20,
+            "insertions": 38,
+            "deletions": 38
+          },
+          "regions": [
+            {
+              "path": "shapely/creation.py",
+              "qualname": "polygons",
+              "start_line": 247,
+              "end_line": 335
+            },
+            {
+              "path": "shapely/creation.py",
+              "qualname": "multipoints",
+              "start_line": 368,
+              "end_line": 428
+            },
+            {
+              "path": "shapely/creation.py",
+              "qualname": "destroy_prepared",
+              "start_line": 574,
+              "end_line": 592
+            },
+            {
+              "path": "shapely/io.py",
+              "qualname": "to_wkb",
+              "start_line": 115,
+              "end_line": 200
+            },
+            {
+              "path": "shapely/plotting.py",
+              "qualname": "patch_from_polygon",
+              "start_line": 37,
+              "end_line": 56
+            },
+            {
+              "path": "shapely/plotting.py",
+              "qualname": "plot_polygon",
+              "start_line": 59,
+              "end_line": 128
+            },
+            {
+              "path": "shapely/plotting.py",
+              "qualname": "plot_line",
+              "start_line": 131,
+              "end_line": 183
+            },
+            {
+              "path": "shapely/predicates.py",
+              "qualname": "is_ccw",
+              "start_line": 72,
+              "end_line": 105
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "8d9dd2fd697e20026f239660a4fcc9b0d8667164",
+          "subject": "BUG: fix to_ragged_array for Points with missing values (#2034)",
+          "committer_date": "2024-04-16T13:31:48+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_ragged_array.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 36,
+            "deletions": 8
+          },
+          "regions": [
+            {
+              "path": "shapely/_ragged_array.py",
+              "qualname": "_get_arrays_point",
+              "start_line": 48,
+              "end_line": 59
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "9d96dd61e36262e1db59a17e0383e358c6c0eca8",
+          "subject": "BUG: fix crash in coverage_invalid_edges on invalid (non-geometry) input (#2483)",
+          "committer_date": "2026-07-31T09:39:51+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_coverage.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 11,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "703df27ec61bef4e2ebacfc791c0c01947ae47a8",
+          "subject": "TST: fix test_set_precision_collapse with normalized geometries (#2433)",
+          "committer_date": "2026-04-13T20:30:54+12:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_geometry.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "9d1c7394d6a14100672a0c7c34e7c1440ad58a24",
+          "subject": "BUG: fix to_ragged_array to work with read-only ndarray input (#2376)",
+          "committer_date": "2026-01-29T15:00:31+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_ragged_array.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 7,
+            "deletions": 5
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "6abd889a18868c209381e64a70ad86beb4dae97e",
+          "subject": "TST: fix testing with older GEOS versions (3.9 to 3.11) (#2229)",
+          "committer_date": "2025-02-20T18:40:16+13:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_constructive.py",
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 30,
+            "deletions": 7
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "3a5b9dcce6c678c200985186c0fb40c87cfb21f6",
+          "subject": "TST: add some extra test cases for from_wkt with on_invalid=fix (#2152)",
+          "committer_date": "2024-11-11T13:31:15+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 10,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "3873635939c99b3d562246f4318f74fc3817a4df",
+          "subject": "FIX: prevent crash on read nonlinear types from WKB/WKT (#2160)",
+          "committer_date": "2024-10-18T11:09:19+13:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 69,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "2c3903a2c1c731e5871ee78398a2eb14579ff10d",
+          "subject": "BUG: fix to_geojson with empty point (#2118)",
+          "committer_date": "2024-09-13T20:13:01+02:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 2,
+            "deletions": 22
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "031211e4368d727c1717fc5ac4677d63be283632",
+          "subject": "FIX: fix WKT for empty M and ZM geometries (#2014)",
+          "committer_date": "2024-03-11T22:17:44+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 21,
+            "deletions": 23
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "c439168330cfd79d36b1674060a1b358148608c3",
+          "subject": "FIX: to_wkt with empty Z geometry arrays (#2012)",
+          "committer_date": "2024-03-10T15:48:47+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "shapely/tests/test_io.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 11,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "GeospatialPython/pyshp",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "68a7a47980243b21935d7f209c39786e551f1a1b",
+      "scored_prospector": false,
+      "commit_records_loaded": 909,
+      "candidate_py_files_at_t": 1,
+      "native_files_at_t": 0,
+      "regions_at_t": 117,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 512,
+        "post_t_bot_commits_skipped": 0,
+        "post_t_excluded": {
+          "docs-only": 40,
+          "format-or-refactor-only": 20,
+          "dependency-bump": 3
+        },
+        "post_t_commits_that_change_tests": 115,
+        "candidate_verified_fixes_path_a": 12,
+        "attributed_to_pre_t_region": 3,
+        "unattributable": 9,
+        "unattributable_reasons": {
+          "mapped-but-outside-function-span": 2,
+          "line-map-failed": 3,
+          "no-non-test-python-source-hunks": 4
+        },
+        "positive_regions": 38,
+        "pre_t_path_a_commits": 23,
+        "meets_15_attributed_floor": false
+      },
+      "baseline_p_at_20": {
+        "random": 0.4,
+        "churn": 0.45,
+        "file_size": 0.05,
+        "recency": 0.45,
+        "last_modified_by_bugfix": 0.05
+      },
+      "random_seed_material": "e101-random-baseline|GeospatialPython/pyshp|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "e03940381b0e36e43cc8e906372b8f4c490b5f9b",
+          "subject": "v3.1.0  Strict mode.  Robuster support for unicode inc bug fixes.",
+          "committer_date": "2026-06-23T20:42:21+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/hypothesis_tests.py",
+            "tests/run_benchmarks.py",
+            "tests/test_shapefile.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 379,
+            "deletions": 111
+          },
+          "regions": [
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.__dbfHeader",
+              "start_line": 2068,
+              "end_line": 2101
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.__dbfRecord",
+              "start_line": 2309,
+              "end_line": 2376
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "7e0775283cd250829be12b7fc8c0e768f51b4313",
+          "subject": "Restore edit and merge test shapefiles for run_benchmarks.py",
+          "committer_date": "2026-05-27T16:42:38+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test_shapefile.py"
+          ],
+          "diff": {
+            "files": 28,
+            "insertions": 433,
+            "deletions": 328
+          },
+          "regions": [
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.__enter__",
+              "start_line": 1840,
+              "end_line": 1844
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.close",
+              "start_line": 1855,
+              "end_line": 1897
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.balance",
+              "start_line": 2378,
+              "end_line": 2385
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "test",
+              "start_line": 2636,
+              "end_line": 2670
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "d79d5cbcd00ba889081f69255f5bb36a89e9dc5a",
+          "subject": "Create DbfReader class",
+          "committer_date": "2026-05-20T00:25:44+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test_shapefile.py"
+          ],
+          "diff": {
+            "files": 5,
+            "insertions": 913,
+            "deletions": 819
+          },
+          "regions": [
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__init__",
+              "start_line": 931,
+              "end_line": 1090
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__str__",
+              "start_line": 1092,
+              "end_line": 1103
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__enter__",
+              "start_line": 1105,
+              "end_line": 1109
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__exit__",
+              "start_line": 1111,
+              "end_line": 1115
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__len__",
+              "start_line": 1117,
+              "end_line": 1164
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__iter__",
+              "start_line": 1166,
+              "end_line": 1169
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__geo_interface__",
+              "start_line": 1172,
+              "end_line": 1176
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.shapeTypeName",
+              "start_line": 1179,
+              "end_line": 1180
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.load",
+              "start_line": 1182,
+              "end_line": 1199
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.load_shp",
+              "start_line": 1201,
+              "end_line": 1214
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.load_shx",
+              "start_line": 1216,
+              "end_line": 1229
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.load_dbf",
+              "start_line": 1231,
+              "end_line": 1244
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__del__",
+              "start_line": 1246,
+              "end_line": 1247
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.close",
+              "start_line": 1249,
+              "end_line": 1257
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__getFileObj",
+              "start_line": 1259,
+              "end_line": 1268
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__restrictIndex",
+              "start_line": 1270,
+              "end_line": 1278
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__shape",
+              "start_line": 1304,
+              "end_line": 1388
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__shxHeader",
+              "start_line": 1390,
+              "end_line": 1398
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__shapeIndex",
+              "start_line": 1413,
+              "end_line": 1423
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.shape",
+              "start_line": 1425,
+              "end_line": 1460
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.shapes",
+              "start_line": 1462,
+              "end_line": 1469
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.iterShapes",
+              "start_line": 1471,
+              "end_line": 1511
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__dbfHeader",
+              "start_line": 1513,
+              "end_line": 1553
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__recordFmt",
+              "start_line": 1555,
+              "end_line": 1577
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__recordFields",
+              "start_line": 1579,
+              "end_line": 1610
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.__record",
+              "start_line": 1612,
+              "end_line": 1694
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.record",
+              "start_line": 1696,
+              "end_line": 1709
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.records",
+              "start_line": 1711,
+              "end_line": 1726
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.iterRecords",
+              "start_line": 1728,
+              "end_line": 1742
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.shapeRecord",
+              "start_line": 1744,
+              "end_line": 1756
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Reader.iterShapeRecords",
+              "start_line": 1768,
+              "end_line": 1790
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.close",
+              "start_line": 1855,
+              "end_line": 1897
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.__shapefileHeader",
+              "start_line": 2010,
+              "end_line": 2066
+            },
+            {
+              "path": "shapefile.py",
+              "qualname": "Writer.__dbfRecord",
+              "start_line": 2309,
+              "end_line": 2376
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "042d9607f65d04bfbe0b0daa3fa7555a3e27d3be",
+          "subject": "Write .dbf EOF bytes, & handle missing ones as a special case of the file length check",
+          "committer_date": "2026-11-16T12:43:31Z",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/run_benchmarks.py",
+            "tests/test_shapefile.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 44,
+            "deletions": 11
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "fc96b169206546975549292ff0dad14ae65fed44",
+          "subject": "v3.1.4.  Fix bug with dates supplied as strings & test all encodings in CI",
+          "committer_date": "2026-06-29T17:05:14+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/hypothesis_tests.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 37,
+            "deletions": 40
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "5386fdcd91ae49cc0a3fa1d4fe51f7878aa3ac93",
+          "subject": "Improve property tests / fix test bugs.",
+          "committer_date": "2026-06-22T09:41:29+01:00",
+          "issue_refs": [
+            418
+          ],
+          "test_paths": [
+            "tests/hypothesis_tests.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 17,
+            "deletions": 6
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "54d617fdc702287f424cf514033216430d5c126d",
+          "subject": "Bug fixes",
+          "committer_date": "2026-06-21T18:14:56+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/hypothesis_tests.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 16,
+            "deletions": 13
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "183f969f8bb1cf0d04837b6d10aa4e0119b46f6e",
+          "subject": "Add dbf round trip test",
+          "committer_date": "2026-06-21T12:24:00+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/hypothesis_tests.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 97,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "4ef2de36fd944690f339520a0c6a20769fa35f3c",
+          "subject": "Fix error when reading empty shapefiles.  Shp file round trips",
+          "committer_date": "2026-06-19T15:32:52+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/hypothesis_tests.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 86,
+            "deletions": 23
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "d922eee3abd1d282bf69bf4b0626fa265eea4184",
+          "subject": "v3.0.10 Bugfix. Ensure m < ISDATA becomes None on PointM. Add round tri\u2026",
+          "committer_date": "2026-06-04T16:39:28+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/hypothesis_tests.py"
+          ],
+          "diff": {
+            "files": 7,
+            "insertions": 169,
+            "deletions": 16
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "line-map-failed"
+          ]
+        },
+        {
+          "sha": "30d641daa25dbe00a5d069359c18baf12193d2ef",
+          "subject": "Fix reading PathLike objects with shp, shx and dbf args",
+          "committer_date": "2025-08-09T20:49:58+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test_shapefile.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 91,
+            "deletions": 89
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "31798dab61483ed4b06fe129eb070d171bcc3a83",
+          "subject": "Fix some Pylint warnings.  Silence W0212 in config using pylint_per_file_ignore.   Give credit.",
+          "committer_date": "2024-09-19T14:28:14+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test_shapefile.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 135,
+            "deletions": 101
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "dateutil/dateutil",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "0586f4afa26fc6799128d98d4f97a49c7d6ab314",
+      "scored_prospector": false,
+      "commit_records_loaded": 1262,
+      "candidate_py_files_at_t": 18,
+      "native_files_at_t": 0,
+      "regions_at_t": 307,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 143,
+        "post_t_bot_commits_skipped": 0,
+        "post_t_excluded": {
+          "docs-only": 18
+        },
+        "post_t_commits_that_change_tests": 62,
+        "candidate_verified_fixes_path_a": 16,
+        "attributed_to_pre_t_region": 5,
+        "unattributable": 11,
+        "unattributable_reasons": {
+          "changed-lines-introduced-after-T": 5,
+          "no-non-test-python-source-hunks": 6
+        },
+        "positive_regions": 32,
+        "pre_t_path_a_commits": 73,
+        "meets_15_attributed_floor": false
+      },
+      "baseline_p_at_20": {
+        "random": 0.15,
+        "churn": 0.0,
+        "file_size": 0.0,
+        "recency": 0.0,
+        "last_modified_by_bugfix": 0.0
+      },
+      "random_seed_material": "e101-random-baseline|dateutil/dateutil|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "d23ff760f8448b51579016d96f39590018445724",
+          "subject": "Fix yearday=366 resolving to Dec 30 in leap years",
+          "committer_date": "2026-10-31T21:11:36-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_relativedelta.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 19,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "src/dateutil/relativedelta.py",
+              "qualname": "relativedelta.__init__",
+              "start_line": 105,
+              "end_line": 229
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "6f1362220007b9d868638630043636e0f3285a3f",
+          "subject": "Reject non-digit characters in isoparse and tzical numeric fields",
+          "committer_date": "2026-10-31T20:54:27-07:00",
+          "issue_refs": [
+            1074
+          ],
+          "test_paths": [
+            "tests/test_isoparser.py",
+            "tests/test_tz.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 141,
+            "deletions": 80
+          },
+          "regions": [
+            {
+              "path": "src/dateutil/parser/isoparser.py",
+              "qualname": "isoparser._parse_isodate_common",
+              "start_line": 212,
+              "end_line": 251
+            },
+            {
+              "path": "src/dateutil/parser/isoparser.py",
+              "qualname": "isoparser._parse_isodate_uncommon",
+              "start_line": 253,
+              "end_line": 295
+            },
+            {
+              "path": "src/dateutil/parser/isoparser.py",
+              "qualname": "isoparser._parse_isotime",
+              "start_line": 330,
+              "end_line": 381
+            },
+            {
+              "path": "src/dateutil/parser/isoparser.py",
+              "qualname": "isoparser._parse_tzstr",
+              "start_line": 383,
+              "end_line": 412
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzical._parse_offset",
+              "start_line": 1314,
+              "end_line": 1328
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "68994217fbe253835989e7c1e3eeef5c653088d1",
+          "subject": "Fix dateutil/dateutil#1157",
+          "committer_date": "2026-10-20T15:30:56-07:00",
+          "issue_refs": [
+            1157
+          ],
+          "test_paths": [
+            "tests/test_relativedelta.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 9,
+            "deletions": 3
+          },
+          "regions": [
+            {
+              "path": "src/dateutil/relativedelta.py",
+              "qualname": "relativedelta.__ne__",
+              "start_line": 567,
+              "end_line": 568
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "950abb6d1602a87d590a6ce2d139517b96c7603b",
+          "subject": "fix(rrule): don't die on experimental properties",
+          "committer_date": "2026-10-20T15:18:15-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_rrule.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 21,
+            "deletions": 1
+          },
+          "regions": [
+            {
+              "path": "src/dateutil/rrule.py",
+              "qualname": "_rrulestr._parse_rfc",
+              "start_line": 1615,
+              "end_line": 1729
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "48823220a24b764899f11c3c26e10a0cf169de8c",
+          "subject": "Backport zoneinfo logic into tzfile",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tz.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 1217,
+            "deletions": 564
+          },
+          "regions": [
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_ttinfo.__init__",
+              "start_line": 332,
+              "end_line": 334
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_ttinfo.__repr__",
+              "start_line": 336,
+              "end_line": 342
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_ttinfo.__eq__",
+              "start_line": 344,
+              "end_line": 354
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_ttinfo.__ne__",
+              "start_line": 358,
+              "end_line": 359
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_ttinfo.__getstate__",
+              "start_line": 361,
+              "end_line": 365
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_ttinfo.__setstate__",
+              "start_line": 367,
+              "end_line": 370
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "_tzfile.__init__",
+              "start_line": 381,
+              "end_line": 383
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.__init__",
+              "start_line": 458,
+              "end_line": 480
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile._set_tzdata",
+              "start_line": 482,
+              "end_line": 486
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile._read_tzfile",
+              "start_line": 488,
+              "end_line": 710
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile._find_last_transition",
+              "start_line": 712,
+              "end_line": 725
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile._get_ttinfo",
+              "start_line": 727,
+              "end_line": 736
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile._find_ttinfo",
+              "start_line": 738,
+              "end_line": 741
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.fromutc",
+              "start_line": 743,
+              "end_line": 777
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.is_ambiguous",
+              "start_line": 779,
+              "end_line": 806
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile._resolve_ambiguous_time",
+              "start_line": 808,
+              "end_line": 819
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.utcoffset",
+              "start_line": 821,
+              "end_line": 828
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.dst",
+              "start_line": 830,
+              "end_line": 844
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.tzname",
+              "start_line": 847,
+              "end_line": 850
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.__eq__",
+              "start_line": 852,
+              "end_line": 857
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.__ne__",
+              "start_line": 861,
+              "end_line": 862
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.__repr__",
+              "start_line": 864,
+              "end_line": 865
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.__reduce__",
+              "start_line": 867,
+              "end_line": 868
+            },
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "qualname": "tzfile.__reduce_ex__",
+              "start_line": 870,
+              "end_line": 871
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "2283058cc0a0743efc2b5b835f4486c6ebcfc0f5",
+          "subject": "Fix dst() for zones that end in permanent DST",
+          "committer_date": "2026-11-17T18:05:40-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 40,
+            "deletions": 6
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "changed-lines-introduced-after-T"
+          ]
+        },
+        {
+          "sha": "1cc62828e10013b843193b9e1bd85dfe8bb2f902",
+          "subject": "Add general property tests for the time zone data on TZPATH",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzpath_data.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 167,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "99f6653c0152ee1f7f91b30d764a67d407407938",
+          "subject": "Fix the dates of day-of-year rules in TZ strings",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 58,
+            "deletions": 3
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "changed-lines-introduced-after-T"
+          ]
+        },
+        {
+          "sha": "208f5872937a3578058736708318b712aff29d6a",
+          "subject": "Use the adjacent years' rules for TZ strings near the new year",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 192,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "changed-lines-introduced-after-T"
+          ]
+        },
+        {
+          "sha": "7b3a240108f55ae4ec41c3483d534e7cdd4aa694",
+          "subject": "Add tests for ambiguity checks in fixed-offset zones",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 53,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "7afd204979d18b1c251d30a5660747f9d2951380",
+          "subject": "Raise ValueError for TZif files truncated anywhere",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 49,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "changed-lines-introduced-after-T"
+          ]
+        },
+        {
+          "sha": "4027074cdb110588651642c1a91cc9f9337dfa69",
+          "subject": "Add tests for sub-minute offsets",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 152,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "393c770c418401bde68bf3d457f1545f5aa11e34",
+          "subject": "Fix fold in tzfile.fromutc for zones with one transition",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 42,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "changed-lines-introduced-after-T"
+          ]
+        },
+        {
+          "sha": "1830fe487cea7d91ccdc3439c73fc47a422547da",
+          "subject": "Backport the zoneinfo test suite",
+          "committer_date": "2026-10-20T14:01:02-07:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/resources/__init__.py",
+            "tests/resources/data/__init__.py",
+            "tests/resources/data/keys.json",
+            "tests/resources/data/metadata.json",
+            "tests/resources/data/zoneinfo_fat.json",
+            "tests/resources/data/zoneinfo_slim.json",
+            "tests/resources/data/zoneinfo_v1.json",
+            "tests/resources/liliput_tzif",
+            "tests/resources/update_tzif.py",
+            "tests/test_tzfile.py"
+          ],
+          "diff": {
+            "files": 11,
+            "insertions": 2033,
+            "deletions": 9
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "2642afacc33fb839c404b75b230fff58b79793f2",
+          "subject": "Fix the isoparse round trip test for ambiguous times",
+          "committer_date": "2026-09-26T17:50:58-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/property/test_isoparse_prop.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 28,
+            "deletions": 3
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "5736ce71586479681cc3b7aba592d26c83a7a4dd",
+          "subject": "Fix test_gettz_returns_local outside of UTC",
+          "committer_date": "2026-09-26T15:45:13-04:00",
+          "issue_refs": [],
+          "test_paths": [
+            "tests/property/test_tz_prop.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 28,
+            "deletions": 6
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        }
+      ]
+    },
+    {
+      "github_repo": "pyproj4/pyproj",
+      "role": "training",
+      "cut_t": "2024-01-01T00:00:00Z",
+      "snapshot_sha": "3f13a33d92acd11ab96e75574df83d974415b3fd",
+      "scored_prospector": false,
+      "commit_records_loaded": 1606,
+      "candidate_py_files_at_t": 20,
+      "native_files_at_t": 14,
+      "regions_at_t": 255,
+      "parse_failures": 0,
+      "counts": {
+        "post_t_non_merge_commits": 215,
+        "post_t_bot_commits_skipped": 50,
+        "post_t_excluded": {
+          "docs-only": 25,
+          "dependency-bump": 4,
+          "format-or-refactor-only": 1
+        },
+        "post_t_commits_that_change_tests": 38,
+        "candidate_verified_fixes_path_a": 14,
+        "attributed_to_pre_t_region": 2,
+        "unattributable": 12,
+        "unattributable_reasons": {
+          "c-extension-or-native-hunks-only": 3,
+          "mapped-but-outside-function-span": 2,
+          "no-non-test-python-source-hunks": 7
+        },
+        "positive_regions": 2,
+        "pre_t_path_a_commits": 51,
+        "meets_15_attributed_floor": false
+      },
+      "baseline_p_at_20": {
+        "random": 0.0,
+        "churn": 0.05,
+        "file_size": 0.0,
+        "recency": 0.05,
+        "last_modified_by_bugfix": 0.0
+      },
+      "random_seed_material": "e101-random-baseline|pyproj4/pyproj|2024-01-01T00:00:00Z",
+      "attributed": [
+        {
+          "sha": "97e7de0ad0c8d0d804d714a26bf1cb654a7c1d6b",
+          "subject": "BUG: Download to the PROJ data directory with pyproj sync --system-directory (#1673)",
+          "committer_date": "2026-11-16T15:53:32-06:00",
+          "issue_refs": [
+            1672
+          ],
+          "test_paths": [
+            "test/test_cli.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 7,
+            "deletions": 4
+          },
+          "regions": [
+            {
+              "path": "pyproj/__main__.py",
+              "qualname": "_parse_sync_command",
+              "start_line": 114,
+              "end_line": 192
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        },
+        {
+          "sha": "bc88b986797b5d9df4f88b1c5b7f7fe3c01ea9fa",
+          "subject": "TransformerGroup: add option to ignore CRS extents (Fixes #1497) (#1538)",
+          "committer_date": "2025-10-29T08:17:58-05:00",
+          "issue_refs": [
+            1497
+          ],
+          "test_paths": [
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 7,
+            "insertions": 111,
+            "deletions": 5
+          },
+          "regions": [
+            {
+              "path": "pyproj/transformer.py",
+              "qualname": "TransformerGroup.__init__",
+              "start_line": 156,
+              "end_line": 219
+            }
+          ],
+          "unattributable": false,
+          "reasons": []
+        }
+      ],
+      "unattributable": [
+        {
+          "sha": "d2dc0c18b2efd8b846ece542c6eba48de19508b9",
+          "subject": "BUG: Preserve transformer options after allow_ballpark=True (#1651)",
+          "committer_date": "2026-10-07T07:09:11-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 24,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "37c617924f2bfdcf97132e7fc1ced108244c8dd4",
+          "subject": "BUG: Fix CRS.to_2d() on CustomConstructorCRS subclasses (#1625)",
+          "committer_date": "2026-09-03T20:01:10-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/crs/test_crs.py",
+            "test/crs/test_crs_maker.py"
+          ],
+          "diff": {
+            "files": 4,
+            "insertions": 40,
+            "deletions": 0
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "429cc06f434244b2321551d3885ec3adff8b52f2",
+          "subject": "Update and fix linting (#1603)",
+          "committer_date": "2026-07-25T09:09:04-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/test_aoi.py",
+            "test/test_sync.py",
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 16,
+            "deletions": 12
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "mapped-but-outside-function-span"
+          ]
+        },
+        {
+          "sha": "daef8ba7fd76265f6494aa7e8a3c7a3deffa3033",
+          "subject": "TST: Spelling fix in test function names (#1589)",
+          "committer_date": "2026-04-14T07:18:27-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/crs/test_crs_maker.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 2,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "3da9188595355f7292c6a8b8ad870cfd172ab346",
+          "subject": "Fix tests and workflows (#5)",
+          "committer_date": "2026-01-12T21:37:04+01:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 15,
+            "deletions": 4
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "563346b20be00ba922a439e6f9a2e238b6bb5426",
+          "subject": "TST: Fix tests for RGF93 v1 -> ETRS89-FRA [RGF93 v1] (#1560)",
+          "committer_date": "2025-12-11T07:52:55-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/conftest.py",
+            "test/crs/test_crs.py",
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 3,
+            "insertions": 46,
+            "deletions": 23
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "055cab90d1324098e4488a294e0e844c4c824cf0",
+          "subject": "Fix tests for PROJ 9.7.0 and newer  (#1557)",
+          "committer_date": "2025-12-07T13:55:30-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/conftest.py",
+            "test/crs/test_crs.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 25,
+            "deletions": 3
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "b1963be7141785a5317ce9ead2edc105c1505183",
+          "subject": "BUG: Fix TransformerGroup crash when proj_normalize_for_visualization() returns NULL (#1556)",
+          "committer_date": "2025-12-05T13:42:42-06:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 45,
+            "deletions": 1
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "2fbca3040f26bf8cc3b539c05f8086a2a47cc58c",
+          "subject": "TST: Add assert statements at the end of tests (#1453)",
+          "committer_date": "2024-10-24T14:49:14-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/crs/test_crs_cf.py",
+            "test/crs/test_crs_coordinate_system.py"
+          ],
+          "diff": {
+            "files": 2,
+            "insertions": 17,
+            "deletions": 17
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "39cf3c95c7b81e364fbff275a62fd44ba8113cff",
+          "subject": "Cython 3.1+ fixes (#1452)",
+          "committer_date": "2024-10-09T20:16:59-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/test_proj.py"
+          ],
+          "diff": {
+            "files": 6,
+            "insertions": 9,
+            "deletions": 11
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "c-extension-or-native-hunks-only"
+          ]
+        },
+        {
+          "sha": "1a3c3a1fb261ae5af74dc2b31ed0b5748d801a10",
+          "subject": "TST: Fix transformer area of interest tests (#1433)",
+          "committer_date": "2024-08-30T07:40:09-05:00",
+          "issue_refs": [],
+          "test_paths": [
+            "test/test_transformer.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 2,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        },
+        {
+          "sha": "ec9509f0561dbc243ad6df01613f38bd83a0e7cc",
+          "subject": "test datum ensemble allowing new members. fixes #1403 (#1407)",
+          "committer_date": "2024-06-01T20:38:30-05:00",
+          "issue_refs": [
+            1403
+          ],
+          "test_paths": [
+            "test/crs/test_crs.py"
+          ],
+          "diff": {
+            "files": 1,
+            "insertions": 6,
+            "deletions": 2
+          },
+          "regions": [],
+          "unattributable": true,
+          "reasons": [
+            "no-non-test-python-source-hunks"
+          ]
+        }
+      ]
+    }
+  ],
+  "verification_sample_seed": "e101-verification-rehearsal-training|2024-01-01T00:00:00Z",
+  "verification_sample_ids": [
+    {
+      "sample_id": 1,
+      "github_repo": "GeospatialPython/pyshp",
+      "sha": "d79d5cbcd00ba889081f69255f5bb36a89e9dc5a"
+    },
+    {
+      "sample_id": 2,
+      "github_repo": "asdf-format/asdf",
+      "sha": "0c1fb579e01e9038b1b343a68ca86a241e1b08df"
+    },
+    {
+      "sample_id": 3,
+      "github_repo": "dateutil/dateutil",
+      "sha": "950abb6d1602a87d590a6ce2d139517b96c7603b"
+    },
+    {
+      "sample_id": 4,
+      "github_repo": "pydata/numexpr",
+      "sha": "f1487d4dc52f141e21eeeaff6fbbdc06755b65da"
+    },
+    {
+      "sample_id": 5,
+      "github_repo": "pyparsing/pyparsing",
+      "sha": "99e8f248fe3c0ccf6c4f8b1b766032ce4dfc89db"
+    },
+    {
+      "sample_id": 6,
+      "github_repo": "pyproj4/pyproj",
+      "sha": "bc88b986797b5d9df4f88b1c5b7f7fe3c01ea9fa"
+    },
+    {
+      "sample_id": 7,
+      "github_repo": "shapely/shapely",
+      "sha": "21a770993341eff413e8404db5f96d80ef0830eb"
+    },
+    {
+      "sample_id": 8,
+      "github_repo": "asdf-format/asdf",
+      "sha": "3fec9f129f11affca61ffe4c7460ba39c208b75b"
+    },
+    {
+      "sample_id": 9,
+      "github_repo": "shapely/shapely",
+      "sha": "8200a8c1498dcf81312fce9d297d55489a177467"
+    },
+    {
+      "sample_id": 10,
+      "github_repo": "dateutil/dateutil",
+      "sha": "68994217fbe253835989e7c1e3eeef5c653088d1"
+    },
+    {
+      "sample_id": 11,
+      "github_repo": "asdf-format/asdf",
+      "sha": "efa6c93fbe16d8b9104226e1e687ea92966f745f"
+    },
+    {
+      "sample_id": 12,
+      "github_repo": "pyparsing/pyparsing",
+      "sha": "471801e30a4432a79535e8a3a21685dc19e934c5"
+    },
+    {
+      "sample_id": 13,
+      "github_repo": "pyparsing/pyparsing",
+      "sha": "d0673488e389b36989f495d5006b78f0b9ff9527"
+    },
+    {
+      "sample_id": 14,
+      "github_repo": "pyparsing/pyparsing",
+      "sha": "8de05337485a2d7adf430fb78c0adcc6b306eeca"
+    },
+    {
+      "sample_id": 15,
+      "github_repo": "shapely/shapely",
+      "sha": "8d9dd2fd697e20026f239660a4fcc9b0d8667164"
+    },
+    {
+      "sample_id": 16,
+      "github_repo": "asdf-format/asdf",
+      "sha": "ddff7e400096bef5d7cb78f9da04aec1870b085e"
+    },
+    {
+      "sample_id": 17,
+      "github_repo": "pyparsing/pyparsing",
+      "sha": "59b167db1ba364422e1505e8e112f8447764cd22"
+    },
+    {
+      "sample_id": 18,
+      "github_repo": "asdf-format/asdf",
+      "sha": "bfa0edb1112c02e1e466aedd7154f39a6f95c54b"
+    },
+    {
+      "sample_id": 19,
+      "github_repo": "pyparsing/pyparsing",
+      "sha": "1e7d5bc43b740f56040ed564fac0a7ff56e8858a"
+    },
+    {
+      "sample_id": 20,
+      "github_repo": "shapely/shapely",
+      "sha": "7d39785e7a651f8a5fdbd8444909808ef77e69e6"
+    }
+  ]
+}
